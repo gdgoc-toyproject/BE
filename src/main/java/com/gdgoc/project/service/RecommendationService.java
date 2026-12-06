@@ -10,7 +10,7 @@ import com.gdgoc.project.repository.RecommendationRepository;
 import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-
+import com.gdgoc.project.dto.RecommendationHistoryResponse;
 import java.util.List;
 
 @Service
@@ -60,5 +60,22 @@ public class RecommendationService {
                 recommendation.getCreatedAt(),
                 recommendation.getCompletedAt()
         );
+    }
+
+    // 내 추천 기록 조회
+    @Transactional(readOnly = true)
+    public List<RecommendationHistoryResponse> getRecommendationHistory(Long userId) {
+        return recommendationRepository
+                .findRecommendationByUserId(userId)
+                .stream()
+                .map(recommendation ->
+                        new RecommendationHistoryResponse(
+                                recommendation.getRecommendationId(),
+                                recommendation.getProfile().getProfileId(),
+                                recommendation.getStatus(),
+                                recommendation.getCreatedAt(),
+                                recommendation.getCompletedAt()
+                        ))
+                .toList();
     }
 }
