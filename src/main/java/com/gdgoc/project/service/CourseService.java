@@ -1,11 +1,13 @@
 package com.gdgoc.project.service;
 
+import com.gdgoc.project.dto.CourseDetailResponse;
 import com.gdgoc.project.dto.CourseListResponse;
 import com.gdgoc.project.dto.CourseResponse;
 import com.gdgoc.project.entity.Course;
 import com.gdgoc.project.global.exception.CustomException;
 import com.gdgoc.project.global.exception.ErrorCode;
 import com.gdgoc.project.repository.CourseRepository;
+import com.gdgoc.project.repository.CourseReviewRepository;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -15,6 +17,8 @@ import org.springframework.stereotype.Service;
 
 import javax.print.attribute.standard.PageRanges;
 import java.awt.print.Pageable;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.List;
 
 @Service
@@ -22,6 +26,7 @@ import java.util.List;
 public class CourseService {
 
     private final CourseRepository courseRepository;
+    private final CourseReviewRepository courseReviewRepository;
 
     // 과목 목록 및 검색
     @Transactional(readOnly = true)
@@ -62,6 +67,36 @@ public class CourseService {
                 coursePage.getSize(),
                 coursePage.getTotalElements(),
                 coursePage.getTotalPages()
+        );
+    }
+
+    // 과목 상세 조회 API
+    @Transactional(readOnly = true)
+    public CourseDetailResponse getCourseDetail(Long courseId) {
+        // 과목 존재 여부 확인
+        Course course = courseRepository.findById(courseId)
+                .orElseThrow(() ->
+                        new CustomException(ErrorCode.COURSE_NOT_FOUND));
+
+        // 평균 평점 조회
+        Double averageRating = courseReviewRepository.findAverageRatingByCourseId(courseId);
+
+        Long reviewCount = courseReviewRepository.countByCourse_CourseId(courseId);
+
+        BigDecimal roundedRating = averageRating == null
+                ? null
+                : BigDecimal.valueOf(averageRating)
+                  .setScale(2, RoundingMode.HALF_UP);
+
+        return new CourseDetailResponse(
+                course.getCourseId(),
+                course.getCourseCode(),
+                course.getCourseName(),
+                course.getDescription(),
+                course.getCategory(),
+                course.getCredits(),
+                roundedRating,
+                reviewCount
         );
     }
 
