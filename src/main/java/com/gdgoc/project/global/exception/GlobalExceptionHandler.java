@@ -4,6 +4,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 import java.util.Map;
 
@@ -19,6 +20,13 @@ public class GlobalExceptionHandler {
     public ResponseEntity<Map<String, Object>> handleInvalidRequest(HttpMessageNotReadableException e)
     {
         return createErrorResponse(ErrorCode.INVALID_INPUT);
+    }
+
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<Map<String, Object>> handleTypeMismatch(
+            MethodArgumentTypeMismatchException e
+    ) {
+        return createErrorResponse(ErrorCode.INVALID_PARAMETER);
     }
 
     private ResponseEntity<Map<String, Object>> createErrorResponse(ErrorCode errorCode) {
