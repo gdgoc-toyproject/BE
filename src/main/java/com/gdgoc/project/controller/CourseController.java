@@ -2,6 +2,8 @@ package com.gdgoc.project.controller;
 
 import com.gdgoc.project.dto.CourseDetailResponse;
 import com.gdgoc.project.dto.CourseListResponse;
+import com.gdgoc.project.dto.CourseSectionResponse;
+import com.gdgoc.project.entity.CourseSection;
 import com.gdgoc.project.global.ApiResponse;
 import com.gdgoc.project.service.CourseService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -9,6 +11,8 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @Tag(name = "COURSE", description = "과목 및 분반 관련 API")
 @RestController
@@ -43,7 +47,7 @@ public class CourseController {
         );
     }
 
-    // 과목 상세 조회
+    // 과목 상세 조회 API
     @Operation(summary = "과목 상세 조회", description = "과목의 상세 정보와 평균 평점, 리뷰 개수를 조회합니다.")
     @GetMapping("/{courseId}")
     public ApiResponse<CourseDetailResponse> getCourseDetail(
@@ -53,5 +57,25 @@ public class CourseController {
         return ApiResponse.success(
                 courseService.getCourseDetail(courseId)
         );
+    }
+
+    // 과목별 분반 목록 조회 API
+    @Operation(summary = "과목별 분반 목록 조회", description = "특정 과목의 분반 목록을 조회하며 연도 및 학기별 필터링을 제공합니다.")
+    @GetMapping("/{courseId}/sections")
+    public ApiResponse<List<CourseSectionResponse>> getCourseSections(
+            @Parameter(description = "과목 ID", example = "1")
+            @PathVariable("courseId")
+            Long courseId,
+
+            @Parameter(description = "개설 연도", example = "2026")
+            @RequestParam(name = "year", required = false)
+            Integer year,
+
+            @Parameter(description = "개설 학기", example = "2")
+            @RequestParam(name = "semester", required = false)
+            Integer semester
+    ) {
+        return ApiResponse.success(
+                courseService.getCourseSections(courseId, year, semester));
     }
 }

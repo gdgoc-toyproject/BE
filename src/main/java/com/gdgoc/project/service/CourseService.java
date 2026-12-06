@@ -3,11 +3,13 @@ package com.gdgoc.project.service;
 import com.gdgoc.project.dto.CourseDetailResponse;
 import com.gdgoc.project.dto.CourseListResponse;
 import com.gdgoc.project.dto.CourseResponse;
+import com.gdgoc.project.dto.CourseSectionResponse;
 import com.gdgoc.project.entity.Course;
 import com.gdgoc.project.global.exception.CustomException;
 import com.gdgoc.project.global.exception.ErrorCode;
 import com.gdgoc.project.repository.CourseRepository;
 import com.gdgoc.project.repository.CourseReviewRepository;
+import com.gdgoc.project.repository.CourseSectionRepository;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -27,6 +29,7 @@ public class CourseService {
 
     private final CourseRepository courseRepository;
     private final CourseReviewRepository courseReviewRepository;
+    private final CourseSectionRepository courseSectionRepository;
 
     // 과목 목록 및 검색
     @Transactional(readOnly = true)
@@ -98,6 +101,45 @@ public class CourseService {
                 roundedRating,
                 reviewCount
         );
+    }
+
+    // 과목별 분반 목록 조회
+    @Transactional(readOnly = true)
+    public List<CourseSectionResponse> getCourseSections(
+            Long courseId, Integer year, Integer semester
+    ) {
+        // 연도 유효성 검사
+        if (year != null && (year < 1 || year > 9999)) {
+            throw new CustomException(
+                    ErrorCode.INVALID_PARAMETER
+            );
+        }
+
+        // 학기 유효성 검사
+        if (semester != null && (semester < 1 || semester > 2)) {
+            throw new CustomException(
+                    ErrorCode.INVALID_PARAMETER
+            );
+        }
+
+        if(!courseRepository.existsById(courseId)) {
+            throw new CustomException(ErrorCode.COURSE_NOT_FOUND);
+        }
+
+        return courseSectionRepository
+                .findSectionByCourseId(courseId, year, semester)
+                .stream()
+                .map(section -> new CourseSectionResponse(
+                        section.getSectionId(),
+                        section.getCourse().getCourseId(),
+                        section.getProfessor().getProfessorId(),
+                        section.getProfessor().getName(),
+                        section.getYear(),
+                        section.getSemester(),
+                        section.getSectionNumber()
+                ))
+                .toList();
+
     }
 
     // 검색어 공백 처리
