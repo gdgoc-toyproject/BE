@@ -8,7 +8,7 @@ import java.time.LocalDateTime;
 @Entity
 @Table(name="users")
 @Getter
-public class Users {
+public class User {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -28,7 +28,7 @@ public class Users {
     private String major;
 
     @Column(name = "grade_num", length = 100)
-    private int gradeNum;
+    private String gradeNum;
 
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;
