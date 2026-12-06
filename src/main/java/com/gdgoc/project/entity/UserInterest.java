@@ -25,4 +25,10 @@ public class UserInterest {
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
 
+    public UserInterest(User user, String category) {
+        this.user = user;
+        this.category = category;
+        this.createdAt = LocalDateTime.now();
+    }
+
 }
