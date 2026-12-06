@@ -10,7 +10,7 @@ import com.gdgoc.project.global.exception.ErrorCode;
 import com.gdgoc.project.repository.CourseRepository;
 import com.gdgoc.project.repository.CourseReviewRepository;
 import com.gdgoc.project.repository.CourseSectionRepository;
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -18,7 +18,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import javax.print.attribute.standard.PageRanges;
-import java.awt.print.Pageable;
+import org.springframework.data.domain.Pageable;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.List;

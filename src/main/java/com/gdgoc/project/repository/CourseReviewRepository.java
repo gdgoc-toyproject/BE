@@ -1,6 +1,8 @@
 package com.gdgoc.project.repository;
 
 import com.gdgoc.project.entity.CourseReview;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -18,4 +20,25 @@ public interface CourseReviewRepository extends JpaRepository<CourseReview, Long
 
     // 과목별 라뷰 개수 조회
     long countByCourse_CourseId(Long courseId);
+
+    // 과목별 강의 리뷰 목록 조회
+    @Query(
+            value = """
+                    SELECT r FROM CourseReview r
+                    JOIN FETCH r.course
+                    JOIN FETCH r.professor
+                    JOIN FETCH r.section
+                    WHERE r.course.courseId = :courseId
+                    AND (:sectionId IS NULL
+                        OR r.section.sectionId = :sectionId)
+                    """,
+            countQuery = """
+                    SELECT COUNT(r)
+                    FROM CourseReview r
+                    WHERE r.course.courseId = :courseId
+                    AND (:sectionId IS NULL
+                        OR r.section.sectionId = :sectionId)
+                    """
+    )
+    Page<CourseReview> findCourseReviews(@Param("courseId") Long courseId, @Param("sectionId") Long sectionId, Pageable pageable);
 }
