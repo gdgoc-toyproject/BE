@@ -29,4 +29,10 @@ public class SurveyAnswer {
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
 
+
+    public SurveyAnswer(User user, Map<String, Object> answers) {
+        this.user = user;
+        this.answers = answers;
+        this.createdAt = LocalDateTime.now();
+    }
 }
