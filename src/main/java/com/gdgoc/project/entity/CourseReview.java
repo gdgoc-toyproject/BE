@@ -26,6 +26,9 @@ public class CourseReview {
     @Column(nullable = false)
     private LocalDateTime createdAt;
 
+    @Column(nullable = false)
+    private LocalDateTime updatedAt;
+
     @Column(length = 200)
     private String source;
 
