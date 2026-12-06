@@ -24,5 +24,10 @@ spring:
       api-docs:
         path: /v3/api-docs
 
+    ai:
+      review:
+        base-url: ${AI_REVIEW_BASE_URL:https://ai-o4vw.onrender.com}
+        analyze-path: /api/vi/reviews/analyze
+
 server:
     port: 8080

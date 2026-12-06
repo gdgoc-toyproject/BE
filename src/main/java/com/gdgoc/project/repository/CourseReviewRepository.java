@@ -7,6 +7,8 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.util.List;
+
 public interface CourseReviewRepository extends JpaRepository<CourseReview, Long> {
     // 과목별 평균 평점 조회
     @Query("""
@@ -41,4 +43,19 @@ public interface CourseReviewRepository extends JpaRepository<CourseReview, Long
                     """
     )
     Page<CourseReview> findCourseReviews(@Param("courseId") Long courseId, @Param("sectionId") Long sectionId, Pageable pageable);
+
+    // AI 분석용 강의평 조회
+    @Query("""
+        SELECT r FROM CourseReview r
+        JOIN FETCH r.course
+        LEFT JOIN FETCH r.professor
+        LEFT JOIN FETCH r.section
+        WHERE r.course.courseId = :courseId
+        ORDER BY r.reviewId ASC
+        """)
+    List<CourseReview> findAllForAnalysis(
+            @Param("courseId") Long courseId
+    );
+
+
 }
