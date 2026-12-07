@@ -23,7 +23,9 @@ public enum ErrorCode {
     AI_SERVER_ERROR(HttpStatus.BAD_GATEWAY, "AI 서버 통신 중 오류가 발생했습니다."),
     AI_SERVER_TIMEOUT(HttpStatus.GATEWAY_TIMEOUT, "AI 서버 응답 시간이 초과되었습니다."),
     INSUFFICIENT_COURSE_DATA(HttpStatus.UNPROCESSABLE_ENTITY, "분석에 필요한 강의평 데이터가 부족합니다."),
-    ANALYSIS_NOT_FOUND(HttpStatus.NOT_FOUND, "강의 분석 결과가 존재하지 않습니다");
+    ANALYSIS_NOT_FOUND(HttpStatus.NOT_FOUND, "강의 분석 결과가 존재하지 않습니다"),
+    SURVEY_ANSWER_NOT_FOUND(HttpStatus.NOT_FOUND, "설문 응답을 찾을 수 없습니다."),
+    PROFILE_NOT_FOUND(HttpStatus.NOT_FOUND, "성향 분석 결과를 찾을 수 없습니다.");
 
     private final HttpStatus status;
     private final String message;
