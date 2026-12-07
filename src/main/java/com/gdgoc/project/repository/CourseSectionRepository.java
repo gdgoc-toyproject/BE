@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface CourseSectionRepository extends JpaRepository<CourseSection, Long> {
     @Query("""
@@ -26,4 +27,16 @@ public interface CourseSectionRepository extends JpaRepository<CourseSection, Lo
             @Param("semester") Integer semester
     );
 
+    // 특정 과목의 분반 상세 조회
+    @Query("""
+        SELECT s FROM CourseSection s
+        JOIN FETCH s.course
+        JOIN FETCH s.professor
+        WHERE s.course.courseId = :courseId
+        AND s.sectionId = :sectionId
+        """)
+    Optional<CourseSection> findSectionDetail(
+            @Param("courseId") Long courseId,
+            @Param("sectionId") Long sectionId
+    );
 }

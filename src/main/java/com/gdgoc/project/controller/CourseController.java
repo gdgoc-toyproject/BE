@@ -11,7 +11,7 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
-
+import com.gdgoc.project.dto.CourseSectionDetailResponse;
 import java.util.List;
 
 @Tag(name = "COURSE", description = "과목 및 분반 관련 API")
@@ -77,5 +77,18 @@ public class CourseController {
     ) {
         return ApiResponse.success(
                 courseService.getCourseSections(courseId, year, semester));
+    }
+
+    // 분반 상세 조회 API
+    @Operation(summary = "분반 상세 조회", description = "특정 과목의 분반 상세 정보와 교수자 정보, AI 강의평 분석 결과를 조회합니다.")
+    @GetMapping("/{courseId}/sections/{sectionId}")
+    public ApiResponse<CourseSectionDetailResponse> getSectionDetail(
+            @Parameter(description = "과목 ID", example = "101")
+            @PathVariable("courseId") Long courseId,
+
+            @Parameter(description = "분반 ID", example = "1")
+            @PathVariable("sectionId") Long sectionId
+    ) {
+        return ApiResponse.success(courseService.getSectionDetail(courseId, sectionId));
     }
 }

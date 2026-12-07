@@ -16,7 +16,11 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
-
+import com.gdgoc.project.dto.CourseSectionDetailResponse;
+import com.gdgoc.project.dto.CourseAnalysisResponse;
+import com.gdgoc.project.entity.CourseSection;
+import com.gdgoc.project.entity.Professor;
+import com.gdgoc.project.repository.CourseAnalysisRepository;
 import javax.print.attribute.standard.PageRanges;
 import org.springframework.data.domain.Pageable;
 import java.math.BigDecimal;
@@ -30,6 +34,7 @@ public class CourseService {
     private final CourseRepository courseRepository;
     private final CourseReviewRepository courseReviewRepository;
     private final CourseSectionRepository courseSectionRepository;
+    private final CourseAnalysisRepository courseAnalysisRepository;
 
     // 과목 목록 및 검색
     @Transactional(readOnly = true)
@@ -140,6 +145,66 @@ public class CourseService {
                 ))
                 .toList();
 
+    }
+
+    // 분반 상세 조회 API
+    @Transactional(readOnly = true)
+    public CourseSectionDetailResponse getSectionDetail(Long courseId, Long sectionId) {
+        // 과목 존재 여부 확인
+        if(!courseRepository.existsById(courseId)) {
+            throw new CustomException(ErrorCode.COURSE_NOT_FOUND);
+        }
+
+        // 분반 상세 정보 조회
+        CourseSection section = courseSectionRepository
+                .findSectionDetail(courseId, sectionId)
+                .orElseThrow(() -> new CustomException(ErrorCode.SECTION_NOT_FOUND));
+
+        Course course = section.getCourse();
+        Professor professor = section.getProfessor();
+
+        // 분반별 AI 분석 결과 조회
+        CourseAnalysisResponse analysis = courseAnalysisRepository
+                .findByCourse_CourseIdAndSection_SectionIdAndAnalysisScope(
+                        courseId, sectionId, "section"
+                )
+                .map(result -> new CourseAnalysisResponse(
+                        result.getCourseAnalysisId(),
+                        result.getCourse().getCourseId(),
+                        result.getSection().getSectionId(),
+                        result.getProfessor() != null
+                                ? result.getProfessor().getProfessorId()
+                                : null,
+                        result.getAnalysisScope(),
+                        result.getReviewCount(),
+                        result.getAnalyzedReviewCount(),
+                        result.getInsufficientData(),
+                        result.getScores(),
+                        result.getFeatureStatics(),
+                        result.getAnalyzedAt()
+                ))
+                .orElse(null);
+
+        // 분반 상세 응답 반환
+        return new CourseSectionDetailResponse(
+                course.getCourseId(),
+                course.getCourseCode(),
+                course.getCourseName(),
+                course.getDescription(),
+                course.getCategory(),
+                course.getCredits(),
+
+                section.getSectionId(),
+                section.getYear(),
+                section.getSemester(),
+                section.getSectionNumber(),
+
+                professor.getProfessorId(),
+                professor.getName(),
+                professor.getDepartment(),
+
+                analysis
+        );
     }
 
     // 검색어 공백 처리
