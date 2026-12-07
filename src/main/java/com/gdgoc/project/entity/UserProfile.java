@@ -11,7 +11,7 @@ import java.time.LocalDateTime;
 import java.util.Map;
 
 @Entity
-@Table(name = "user_profiles")
+@Table(name = "user_profiles", uniqueConstraints = {@UniqueConstraint(name = "uq_user_profiles_answer_id", columnNames = "answer_id")})
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class UserProfile {
@@ -38,4 +38,12 @@ public class UserProfile {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "answer_id", nullable = false)
     private SurveyAnswer answer;
+
+    public UserProfile(User user, SurveyAnswer answer, Map<String, Object> profileData, String  summary) {
+        this.user = user;
+        this.answer = answer;
+        this.profileData = profileData;
+        this.summary = summary;
+        this.analyzedAt = LocalDateTime.now();
+    }
 }
