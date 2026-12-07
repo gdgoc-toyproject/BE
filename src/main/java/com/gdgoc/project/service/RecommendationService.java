@@ -12,6 +12,9 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import com.gdgoc.project.dto.RecommendationHistoryResponse;
 import java.util.List;
+import com.gdgoc.project.client.AiRecommendationClient;
+import com.gdgoc.project.dto.AiRecommendationRequest;
+import com.gdgoc.project.dto.AiRecommendationResponse;
 
 @Service
 @RequiredArgsConstructor
@@ -19,6 +22,12 @@ public class RecommendationService {
 
     private final RecommendationRepository recommendationRepository;
     private final RecommendationItemRepository recommendationItemRepository;
+    private final AiRecommendationClient aiRecommendationClient;
+
+    // AI 강의 추천 요청
+    public AiRecommendationResponse recommend(AiRecommendationRequest request) {
+        return aiRecommendationClient.recommend(request);
+    }
 
     // 추천 결과 상세 조회 API
     @Transactional(readOnly = true)

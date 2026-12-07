@@ -10,6 +10,7 @@ import org.springframework.web.client.RestClient;
 @Configuration
 public class AiClientConfig {
 
+    // 강의평 분석 AI
     @Bean("reviewAiRestClient")
     public RestClient reviewAiRestClient(@Value("${ai.review.base-url}") String baseUrl)
     {
@@ -21,5 +22,22 @@ public class AiClientConfig {
                 .baseUrl(baseUrl)
                 .requestFactory(factory)
                 .defaultHeader("Content-Type", MediaType.APPLICATION_JSON_VALUE).build();
+    }
+
+    // 강의 추천 AI
+    @Bean("recommendationAiRestClient")
+    public RestClient recommendationAiRestClient(
+            @Value("${ai.recommendation.base-url}") String baseUrl
+    ) {
+        SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
+
+        factory.setConnectTimeout(10000);
+        factory.setReadTimeout(12000);
+
+        return RestClient.builder()
+                .baseUrl(baseUrl)
+                .requestFactory(factory)
+                .defaultHeader("Content-Type", MediaType.APPLICATION_JSON_VALUE)
+                .build();
     }
 }

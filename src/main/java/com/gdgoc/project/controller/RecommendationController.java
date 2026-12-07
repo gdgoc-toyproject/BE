@@ -19,6 +19,10 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import com.gdgoc.project.dto.AiRecommendationRequest;
+import com.gdgoc.project.dto.AiRecommendationResponse;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 
 import java.security.Principal;
 import java.util.List;
@@ -32,6 +36,35 @@ public class RecommendationController {
     private final RecommendationService recommendationService;
     private final UserRepository userRepository;
     private final RecommendationItemRepository recommendationItemRepository;
+
+    // AI 강의 추천 요청 API-->로그인 구현하고 쓰기
+//    @Operation(summary = "AI 강의 추천 요청", description = "성향 테스트 및 중요도 응답을 기반으로 맞춤형 강의를 추천합니다.")
+//    @SecurityRequirement(name = "bearerAuth")
+//    @PostMapping("/recommendations")
+//    public ApiResponse<AiRecommendationResponse> recommend(
+//            @RequestBody AiRecommendationRequest request, Principal principal
+//    ) {
+//        Long userId = getCurrentUserId(principal);
+//
+//        AiRecommendationRequest aiRequest = new AiRecommendationRequest(userId, request.answers(), request.importanceWeights(), request.nlpResponse());
+//
+//        return ApiResponse.success(recommendationService.recommend(aiRequest));
+//    }
+
+    // AI 강의 추천 요청 API
+// TODO: JWT 인증 구현 후 인증된 사용자 ID 사용
+    @Operation(
+            summary = "AI 강의 추천 요청",
+            description = "성향 테스트 및 중요도 응답을 기반으로 맞춤형 강의를 추천합니다."
+    )
+    @PostMapping("/recommendations")
+    public ApiResponse<AiRecommendationResponse> recommend(
+            @RequestBody AiRecommendationRequest request
+    ) {
+        return ApiResponse.success(
+                recommendationService.recommend(request)
+        );
+    }
 
     // 추천 결과 상세 조회 API
     @Operation(summary = "추천 결과 상세 조회", description = "추천 결과와 추천 과목 목록을 조회합니다.")

@@ -1,0 +1,28 @@
+package com.gdgoc.project.dto;
+
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonProperty;
+
+import java.util.List;
+
+@JsonIgnoreProperties(ignoreUnknown = true)
+public record AiRecommendationResponse (
+        List<AiRecommendationItem> recommendations
+) {
+    public record Recommendation(
+            @JsonProperty("course_id")
+            Long courseId,
+
+            @JsonProperty("section_id")
+            Long sectionId,
+
+            Integer rank,
+
+            @JsonProperty("match_score")
+            Double matchScore,
+
+            String reason,
+
+            List<String> cautions
+    ) {}
+}
