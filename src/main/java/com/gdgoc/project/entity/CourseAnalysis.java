@@ -21,26 +21,21 @@ public class CourseAnalysis {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long courseAnalysisId;
 
-    @Column(nullable = false, precision = 3, scale = 2)
-    private BigDecimal presentationScore;
-
-    @Column(nullable = false, precision = 3, scale = 2)
-    private BigDecimal teamProjectScore;
-
-    @Column(nullable = false, precision = 3, scale = 2)
-    private BigDecimal assignmentWorkload;
-
-    @Column(nullable = false, precision = 3, scale = 2)
-    private BigDecimal examDifficulty;
-
-    @Column(nullable = false, precision = 3, scale = 2)
-    private BigDecimal courseDifficulty;
-
-    @Column(precision = 3, scale = 2)
-    private BigDecimal professorKindness;
+    @Column(nullable = false, length = 20)
+    private String analysisScope;
 
     @Column(nullable = false)
     private Long reviewCount;
+
+    @Column(nullable = false)
+    private Long analyzedReviewCount;
+
+    @Column(nullable = false)
+    private Boolean insufficientData;
+
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(nullable = false, columnDefinition = "JSON")
+    private Map<String, BigDecimal> scores;
 
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(nullable = false, columnDefinition = "JSON")
@@ -56,4 +51,8 @@ public class CourseAnalysis {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "course_id", nullable = false)
     private Course course;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "professor_id")
+    private Professor professor;
 }
