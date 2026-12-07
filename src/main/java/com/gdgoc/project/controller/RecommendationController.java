@@ -23,7 +23,8 @@ import com.gdgoc.project.dto.AiRecommendationRequest;
 import com.gdgoc.project.dto.AiRecommendationResponse;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-
+import com.gdgoc.project.dto.RecommendationRequest;
+import java.util.Map;
 import java.security.Principal;
 import java.util.List;
 
@@ -52,18 +53,16 @@ public class RecommendationController {
 //    }
 
     // AI 강의 추천 요청 API
-// TODO: JWT 인증 구현 후 인증된 사용자 ID 사용
     @Operation(
             summary = "AI 강의 추천 요청",
             description = "성향 테스트 및 중요도 응답을 기반으로 맞춤형 강의를 추천합니다."
     )
     @PostMapping("/recommendations")
-    public ApiResponse<AiRecommendationResponse> recommend(
-            @RequestBody AiRecommendationRequest request
+    public ApiResponse<Map<String, Long>> recommend(
+            @RequestBody RecommendationRequest request
     ) {
-        return ApiResponse.success(
-                recommendationService.recommend(request)
-        );
+        Long recommendationId = recommendationService.recommend(request);
+        return ApiResponse.success(Map.of("recommendationId", recommendationId));
     }
 
     // 추천 결과 상세 조회 API

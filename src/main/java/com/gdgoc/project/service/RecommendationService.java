@@ -17,6 +17,7 @@ import java.util.List;
 import com.gdgoc.project.client.AiRecommendationClient;
 import com.gdgoc.project.dto.AiRecommendationRequest;
 import com.gdgoc.project.dto.AiRecommendationResponse;
+import com.gdgoc.project.dto.RecommendationRequest;
 
 @Service
 @RequiredArgsConstructor
@@ -26,17 +27,44 @@ public class RecommendationService {
     private final RecommendationItemRepository recommendationItemRepository;
     private final AiRecommendationClient aiRecommendationClient;
     private final CourseAnalysisService courseAnalysisService;
+    private final RecommendationSurveyService recommendationSurveyService;
+    private final RecommendationSaveService recommendationSaveService;
 
-    // AI 강의 추천 요청
-    public AiRecommendationResponse recommend(AiRecommendationRequest request) {
+    // AI 강의 추천 요청 및 결과 저장
+    public Long recommend(RecommendationRequest request) {
+
+        Long userId = request.userId();
+        Long profileId = request.profileId();
+
+        // 요청 데이터 유효성 검사
+        if (userId == null || profileId == null) {
+            throw new CustomException(ErrorCode.INVALID_PARAMETER);
+        }
+
         // DB에 저장된 NLP 분석 결과 조회
         Map<String, Object> nlpResponse = courseAnalysisService.getRecommendationNlpData();
 
-        // 추천 AI 요청 데이터 구성
-        AiRecommendationRequest aiRequest = new AiRecommendationRequest(request.userId(), request.answers(), request.importanceWeights(), nlpResponse);
+        // 저장된 설문 응답을 AI 요청 형식으로 변환
+        AiRecommendationRequest aiRequest =
+                recommendationSurveyService.createAiRequest(
+                        userId,
+                        profileId,
+                        nlpResponse
+                );
 
-        // 추천 AI 호출 및 결과 반환
-        return aiRecommendationClient.recommend(aiRequest);
+        // 추천 AI 호출
+        AiRecommendationResponse aiResponse = aiRecommendationClient.recommend(aiRequest);
+
+        // AI 추천 결과 DB 저장
+        Long recommendationId =
+                recommendationSaveService.saveRecommendation(
+                        userId,
+                        profileId,
+                        aiResponse
+                );
+
+        // 저장된 추천 기록 ID 반환
+        return recommendationId;
     }
 
     // 추천 결과 상세 조회 API
