@@ -13,6 +13,9 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import com.gdgoc.project.dto.CourseAnalysisResponse;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 @Profile("local")
 @Tag(name = "AI ANALYSIS", description = "강의평 AI 분석 연동 테스트")
@@ -30,5 +33,16 @@ public class CourseAnalysisController {
             @PathVariable("courseId") Long courseId
     ) {
         return ApiResponse.success(courseAnalysisService.analyzeCourse(courseId));
+    }
+
+    // 강의평 AI 분석 결과 조회
+    @Operation(summary = "AI 강의평 분석 결과 조회", description = "저장된 과목 또는 분반별 AI 강의평 분석 결과를 조회합니다. ")
+    @GetMapping("/courses/{courseId}")
+    public ApiResponse<CourseAnalysisResponse> getAnalysis(
+            @PathVariable Long courseId,
+            @RequestParam(required = false) Long sectionId
+    ) {
+        return ApiResponse.success(
+                courseAnalysisService.getAnalysis(courseId, sectionId));
     }
 }

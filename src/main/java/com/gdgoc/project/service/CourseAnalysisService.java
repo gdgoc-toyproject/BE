@@ -13,11 +13,12 @@ import com.gdgoc.project.repository.CourseAnalysisRepository;
 import com.gdgoc.project.repository.CourseSectionRepository;
 import com.gdgoc.project.repository.ProfessorRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import com.gdgoc.project.dto.AiAggregatedResult;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.Optional;
-
+import com.gdgoc.project.dto.CourseAnalysisResponse;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -148,5 +149,47 @@ public class CourseAnalysisService {
                 courseAnalysisRepository.save(analysis);
             }
         }
+    }
+
+    @Transactional(readOnly = true)
+    public CourseAnalysisResponse getAnalysis(Long courseId, Long sectionId) {
+        if(!courseRepository.existsById(courseId)) {
+            throw new CustomException(ErrorCode.COURSE_NOT_FOUND);
+        }
+
+        CourseAnalysis analysis;
+
+        if(sectionId == null) {
+            // 과목 단위 분석 결과 조회
+            analysis = courseAnalysisRepository
+                    .findByCourse_CourseIdAndAnalysisScopeAndSectionIsNull(
+                            courseId, "course"
+                    )
+                    .orElseThrow(() -> new CustomException(ErrorCode.ANALYSIS_NOT_FOUND));
+        } else {
+            // 분반 단위 분석 결과 조회
+            analysis = courseAnalysisRepository
+                    .findByCourse_CourseIdAndSection_SectionIdAndAnalysisScope(
+                            courseId,sectionId,"section"
+                    )
+                    .orElseThrow(() -> new CustomException(ErrorCode.ANALYSIS_NOT_FOUND));
+        }
+
+        return new CourseAnalysisResponse(
+                analysis.getCourseAnalysisId(),
+                analysis.getCourse().getCourseId(),
+                analysis.getSection() != null
+                    ? analysis.getSection().getSectionId()
+                    : null,
+                analysis.getProfessor() != null
+                    ? analysis.getProfessor().getProfessorId()
+                    : null,
+                analysis.getAnalysisScope(),
+                analysis.getReviewCount(),
+                analysis.getAnalyzedReviewCount(),
+                analysis.getInsufficientData(),
+                analysis.getScores(),
+                analysis.getFeatureStatics(),
+                analysis.getAnalyzedAt());
     }
 }
