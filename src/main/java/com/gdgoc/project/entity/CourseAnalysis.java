@@ -55,4 +55,44 @@ public class CourseAnalysis {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "professor_id")
     private Professor professor;
+
+    // 분석 결과 생성
+    public static CourseAnalysis create(
+            Course course,
+            CourseSection section,
+            Professor professor,
+            String analysisScope,
+            Long reviewCount,
+            Long analyzedReviewCount,
+            Boolean insufficientData,
+            Map<String, BigDecimal> scores,
+            Map<String, Object> featureStatics
+    ) {
+        CourseAnalysis analysis = new CourseAnalysis();
+
+        analysis.course = course;
+        analysis.section = section;
+        analysis.professor = professor;
+        analysis.analysisScope = analysisScope;
+
+        analysis.update(
+                reviewCount,
+                analyzedReviewCount,
+                insufficientData,
+                scores,
+                featureStatics);
+
+        return analysis;
+    }
+
+    // 기존 분석 결과 갱신
+    public void update(Long reviewCount, Long analyzedReviewCount, Boolean insufficientData, Map<String, BigDecimal> scores, Map<String, Object> featureStatics)
+    {
+        this.reviewCount = reviewCount;
+        this.analyzedReviewCount = analyzedReviewCount;
+        this.insufficientData = insufficientData;
+        this.scores = scores;
+        this.featureStatics = featureStatics;
+        this.analyzedAt = LocalDateTime.now();
+    }
 }

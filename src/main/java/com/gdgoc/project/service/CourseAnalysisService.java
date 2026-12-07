@@ -4,16 +4,24 @@ import com.gdgoc.project.client.CourseAnalysisClient;
 import com.gdgoc.project.dto.AiAnalysisRequest;
 import com.gdgoc.project.dto.AiAnalysisResponse;
 import com.gdgoc.project.dto.AiReviewRequest;
-import com.gdgoc.project.entity.CourseAnalysis;
-import com.gdgoc.project.entity.CourseReview;
+import com.gdgoc.project.entity.*;
 import com.gdgoc.project.global.exception.CustomException;
 import com.gdgoc.project.global.exception.ErrorCode;
 import com.gdgoc.project.repository.CourseRepository;
 import com.gdgoc.project.repository.CourseReviewRepository;
+import com.gdgoc.project.repository.CourseAnalysisRepository;
+import com.gdgoc.project.repository.CourseSectionRepository;
+import com.gdgoc.project.repository.ProfessorRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import com.gdgoc.project.dto.AiAggregatedResult;
+import org.springframework.transaction.annotation.Transactional;
+import java.util.Optional;
 
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 
 @Service
 @RequiredArgsConstructor
@@ -23,7 +31,12 @@ public class CourseAnalysisService {
     private final CourseReviewRepository courseReviewRepository;
     private final CourseAnalysisClient courseAnalysisClient;
 
+    private final CourseAnalysisRepository courseAnalysisRepository;
+    private final CourseSectionRepository courseSectionRepository;
+    private final ProfessorRepository professorRepository;
+
     // 강의평 AI 분석 요청
+    @Transactional
     public AiAnalysisResponse analyzeCourse(Long courseId) {
         // 과목 존재 여부 확인
         if(!courseRepository.existsById(courseId)) {
@@ -57,6 +70,83 @@ public class CourseAnalysisService {
         AiAnalysisRequest request = new AiAnalysisRequest(aiReviews);
 
         // AI 서버 호출 및 결과 반환
-        return courseAnalysisClient.analyze(request);
+        //return courseAnalysisClient.analyze(request);
+
+        // AI 서버 호출
+        AiAnalysisResponse response = courseAnalysisClient.analyze(request);
+
+        // AI 분석 결과 DB 저장
+        saveAnalysisResults(courseId, response);
+
+        // 분석 결과 반환
+        return response;
+    }
+
+    // AI 분석 결과 저장 및 갱신
+    private void saveAnalysisResults(Long courseId, AiAnalysisResponse response) {
+        Course course = courseRepository.findById(courseId)
+                .orElseThrow(() -> new CustomException(ErrorCode.COURSE_NOT_FOUND));
+
+        for(AiAggregatedResult result : response.getAggregatedResults()) {
+            Long sectionId = result.getSectionId();
+            String scope = result.getAnalysisScope();
+
+            // AI 응답의 과목 ID 검증
+            if(!courseId.equals(result.getCourseId())) {
+                throw new CustomException(ErrorCode.AI_SERVER_ERROR);
+            }
+
+            CourseSection section = null;
+            Professor professor = null;
+
+            Optional<CourseAnalysis> existingAnalysis;
+
+            // 분반 단위 분석
+            if("section".equals(scope) && sectionId != null) {
+                section = courseSectionRepository.findById(sectionId)
+                        .orElseThrow(() -> new CustomException(ErrorCode.SECTION_NOT_FOUND));
+
+                if(!courseId.equals(section.getCourse().getCourseId())) {
+                    throw new CustomException(ErrorCode.AI_SERVER_ERROR);
+                }
+
+                existingAnalysis = courseAnalysisRepository
+                        .findByCourse_CourseIdAndSection_SectionIdAndAnalysisScope(courseId, sectionId, scope);
+            // 과목 단위 분석
+            } else if("course".equals(scope) && sectionId == null) {
+                existingAnalysis = courseAnalysisRepository
+                        .findByCourse_CourseIdAndAnalysisScopeAndSectionIsNull(courseId, scope);
+            } else {
+                throw new CustomException(ErrorCode.AI_SERVER_ERROR);
+            }
+
+            // 교수자 정보 조회
+            if(result.getProfessorId() != null) {
+                professor = professorRepository
+                        .findById(result.getProfessorId())
+                        .orElseThrow(() ->
+                                new CustomException(ErrorCode.AI_SERVER_ERROR));
+            }
+
+            // 기존 분석 결과가 있는 경우 갱신
+            if(existingAnalysis.isPresent()) {
+                CourseAnalysis analysis = existingAnalysis.get();
+
+                analysis.update(
+                        result.getReviewCount(),
+                        result.getAnalyzedReviewCount(),
+                        result.getInsufficientData(),
+                        result.getScores(),
+                        result.getFeatures()
+                );
+            } else {
+                CourseAnalysis analysis = CourseAnalysis.create(
+                        course,section,professor, scope, result.getReviewCount(),
+                        result.getAnalyzedReviewCount(), result.getInsufficientData(),
+                        result.getScores(), result.getFeatures()
+                );
+                courseAnalysisRepository.save(analysis);
+            }
+        }
     }
 }
