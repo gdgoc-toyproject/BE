@@ -20,7 +20,7 @@ public class CourseReview {
     @Column(nullable = false, columnDefinition = "TEXT")
     private String content;
 
-    @Column(nullable = false, precision = 3, scale = 2)
+    @Column(precision = 3, scale = 2)
     private BigDecimal rating;
 
     @Column(nullable = false)
@@ -41,6 +41,11 @@ public class CourseReview {
     private Professor professor;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "section_id", nullable = false)
+    @JoinColumn(name = "section_id")
     private CourseSection section;
+
+    @Column(length = 100)
+    private String sourceReviewId;
+
+    private LocalDateTime reviewedAt;
 }

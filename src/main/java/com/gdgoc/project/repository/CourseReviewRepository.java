@@ -26,23 +26,28 @@ public interface CourseReviewRepository extends JpaRepository<CourseReview, Long
     // 과목별 강의 리뷰 목록 조회
     @Query(
             value = """
-                    SELECT r FROM CourseReview r
-                    JOIN FETCH r.course
-                    JOIN FETCH r.professor
-                    JOIN FETCH r.section
-                    WHERE r.course.courseId = :courseId
-                    AND (:sectionId IS NULL
-                        OR r.section.sectionId = :sectionId)
-                    """,
+                SELECT r FROM CourseReview r
+                JOIN FETCH r.course
+                LEFT JOIN FETCH r.professor
+                LEFT JOIN FETCH r.section s
+                WHERE r.course.courseId = :courseId
+                AND (:sectionId IS NULL
+                    OR s.sectionId = :sectionId)
+                """,
             countQuery = """
-                    SELECT COUNT(r)
-                    FROM CourseReview r
-                    WHERE r.course.courseId = :courseId
-                    AND (:sectionId IS NULL
-                        OR r.section.sectionId = :sectionId)
-                    """
+                SELECT COUNT(r)
+                FROM CourseReview r
+                LEFT JOIN r.section s
+                WHERE r.course.courseId = :courseId
+                AND (:sectionId IS NULL
+                    OR s.sectionId = :sectionId)
+                """
     )
-    Page<CourseReview> findCourseReviews(@Param("courseId") Long courseId, @Param("sectionId") Long sectionId, Pageable pageable);
+    Page<CourseReview> findCourseReviews(
+            @Param("courseId") Long courseId,
+            @Param("sectionId") Long sectionId,
+            Pageable pageable
+    );
 
     // AI 분석용 강의평 조회
     @Query("""

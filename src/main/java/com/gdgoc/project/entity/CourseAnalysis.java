@@ -50,7 +50,7 @@ public class CourseAnalysis {
     private LocalDateTime analyzedAt;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "section_id", nullable = false)
+    @JoinColumn(name = "section_id")
     private CourseSection section;
 
     @ManyToOne(fetch = FetchType.LAZY)

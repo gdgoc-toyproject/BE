@@ -99,7 +99,9 @@ public class CourseReviewService {
                         .map(review -> new CourseReviewResponse(
                                 review.getReviewId(),
                                 review.getCourse().getCourseId(),
-                                review.getSection().getSectionId(),
+                                review.getSection() != null
+                                    ? review.getSection().getSectionId()
+                                        : null,
                                 review.getProfessor().getProfessorId(),
                                 review.getProfessor().getName(),
                                 review.getContent(),
