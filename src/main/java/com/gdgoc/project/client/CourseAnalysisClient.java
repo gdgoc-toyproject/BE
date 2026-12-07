@@ -44,7 +44,7 @@ public class CourseAnalysisClient {
             }
             return response;
         } catch (RestClientResponseException e) {
-            log.error("강의평 분석 AI HTTP 오류: {}", e.getStatusText());
+            log.error("강의평 분석 AI HTTP 오류 - 상태 코드 : {}, 응답 본문 : {}", e.getStatusCode(), e.getResponseBodyAsString());
 
             throw new CustomException(ErrorCode.AI_SERVER_ERROR);
         } catch (ResourceAccessException e) {

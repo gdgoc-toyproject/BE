@@ -27,7 +27,7 @@ springdoc:
 ai:
     review:
       base-url: ${AI_REVIEW_BASE_URL:https://ai-o4vw.onrender.com}
-      analyze-path: /api/vi/reviews/analyze
+      analyze-path: /api/v1/reviews/analyze
 
 server:
     port: 8080
