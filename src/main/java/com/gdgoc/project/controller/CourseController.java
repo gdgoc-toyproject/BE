@@ -27,15 +27,15 @@ public class CourseController {
     @GetMapping
     public ApiResponse<CourseListResponse> getCourses(
             @Parameter(description = "과목명 검색어", example = "심리학")
-            @RequestParam(name = "keywdrd", required = false)
+            @RequestParam(name = "keyword", required = false)
             String keyword,
 
             @Parameter(description = "교양 과목 분류", example = "사회과학")
             @RequestParam(name = "category", required = false)
             String category,
 
-            @Parameter(description = "페이지 번호", example = "1")
-            @RequestParam(name = "page", defaultValue = "1")
+            @Parameter(description = "페이지 번호 (0부터 시작)", example = "0")
+            @RequestParam(name = "page", defaultValue = "0")
             int page,
 
             @Parameter(description = "페이지당 조회 개수", example = "20")
