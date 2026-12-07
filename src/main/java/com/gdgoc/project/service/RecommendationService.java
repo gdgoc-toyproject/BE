@@ -2,6 +2,8 @@ package com.gdgoc.project.service;
 
 import com.gdgoc.project.dto.RecommendationItemResponse;
 import com.gdgoc.project.dto.RecommendationResponse;
+import com.gdgoc.project.entity.Course;
+import java.util.Map;
 import com.gdgoc.project.entity.Recommendation;
 import com.gdgoc.project.global.exception.CustomException;
 import com.gdgoc.project.global.exception.ErrorCode;
@@ -23,10 +25,18 @@ public class RecommendationService {
     private final RecommendationRepository recommendationRepository;
     private final RecommendationItemRepository recommendationItemRepository;
     private final AiRecommendationClient aiRecommendationClient;
+    private final CourseAnalysisService courseAnalysisService;
 
     // AI 강의 추천 요청
     public AiRecommendationResponse recommend(AiRecommendationRequest request) {
-        return aiRecommendationClient.recommend(request);
+        // DB에 저장된 NLP 분석 결과 조회
+        Map<String, Object> nlpResponse = courseAnalysisService.getRecommendationNlpData();
+
+        // 추천 AI 요청 데이터 구성
+        AiRecommendationRequest aiRequest = new AiRecommendationRequest(request.userId(), request.answers(), request.importanceWeights(), nlpResponse);
+
+        // 추천 AI 호출 및 결과 반환
+        return aiRecommendationClient.recommend(aiRequest);
     }
 
     // 추천 결과 상세 조회 API

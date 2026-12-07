@@ -192,4 +192,43 @@ public class CourseAnalysisService {
                 analysis.getFeatureStatics(),
                 analysis.getAnalyzedAt());
     }
+
+    // 추천 AI에 전달할 NLP 분석 데이터 조회
+    @Transactional(readOnly = true)
+    public Map<String, Object> getRecommendationNlpData() {
+        List<CourseAnalysis> analyses = courseAnalysisRepository.findAll();
+
+        // 분석 결과가 없는 경우
+        if(analyses.isEmpty()) {
+            throw new CustomException(ErrorCode.INSUFFICIENT_COURSE_DATA);
+        }
+
+        // Entity를 AI 집계 결과 DTO로 변환
+        List<AiAggregatedResult> aggregatedResults =
+                analyses.stream()
+                        .map(analysis -> new AiAggregatedResult(
+                                analysis.getAnalysisScope(),
+                                analysis.getCourse().getCourseId(),
+                                analysis.getSection() != null
+                                        ? analysis.getSection().getSectionId()
+                                        : null,
+                                analysis.getReviewCount(),
+                                analysis.getProfessor() != null
+                                        ? analysis.getProfessor().getProfessorId()
+                                        : null,
+                                analysis.getAnalyzedReviewCount(),
+                                analysis.getInsufficientData(),
+                                analysis.getScores(),
+                                analysis.getFeatureStatics()
+                        ))
+                        .toList();
+        // 추천 AI 요청 형식에 맞게 구성
+        return Map.of(
+                "message", "NLP analysis results from database",
+                "analysis_results", List.of(),
+                "aggregated_results", aggregatedResults,
+                "correction_logs", List.of()
+        );
+
+    }
 }
