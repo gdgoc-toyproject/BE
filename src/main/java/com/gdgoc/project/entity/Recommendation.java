@@ -1,5 +1,6 @@
 package com.gdgoc.project.entity;
 
+import ch.qos.logback.core.pattern.color.GreenCompositeConverter;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -35,5 +36,21 @@ public class Recommendation {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "profile_id", nullable = false)
     private UserProfile profile;
+
+    // 추천 결과 생성
+    public static Recommendation create(User user, UserProfile profile) {
+        Recommendation recommendation = new Recommendation();
+        LocalDateTime now = LocalDateTime.now();
+
+        recommendation.user = user;
+        recommendation.profile = profile;
+        recommendation.status = "COMPLETED";
+        recommendation.createdAt = now;
+        recommendation.updatedAt = now;
+        recommendation.completedAt = now;
+
+        return recommendation;
+    }
+
 
 }

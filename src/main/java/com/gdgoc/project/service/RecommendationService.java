@@ -59,14 +59,23 @@ public class RecommendationService {
                                 item.getRecommendationItemId(),
                                 item.getCourse().getCourseId(),
                                 item.getCourse().getCourseName(),
-                                item.getSection().getSectionId(),
-                                item.getSection().getSectionNumber(),
-                                item.getSection().getProfessor().getName(),
+                                item.getSection() != null
+                                        ? item.getSection().getSectionId()
+                                        : null,
+
+                                item.getSection() != null
+                                        ? item.getSection().getSectionNumber()
+                                        : null,
+
+                                item.getSection() != null
+                                        && item.getSection().getProfessor() != null
+                                        ? item.getSection().getProfessor().getName()
+                                        : null,
                                 item.getCourseAnalysis().getCourseAnalysisId(),
                                 item.getMatchScore(),
                                 item.getRankOrder(),
                                 item.getReason(),
-                                item.getCaution()
+                                item.getCautions()
                         ))
                         .toList();
 

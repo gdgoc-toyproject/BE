@@ -3,6 +3,9 @@ package com.gdgoc.project.dto;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
+import java.math.BigDecimal;
+import java.util.List;
+
 @Getter
 @AllArgsConstructor
 public class RecommendationItemResponse {
@@ -14,8 +17,8 @@ public class RecommendationItemResponse {
     private Integer sectionNumber;
     private String professorName;
     private Long courseAnalysisId;
-    private Integer matchScore;
+    private BigDecimal matchScore;
     private Integer rankOrder;
     private String reason;
-    private String caution;
+    private List<String> cautions;
 }
