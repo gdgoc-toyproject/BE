@@ -61,7 +61,7 @@ public class SurveyAnswerService {
 
         for(String category : CATEGORIES) {
             for(int i = 1; i<=4; i++) {
-                String questionCode = category + 1;
+                String questionCode = category + i;
                 Integer score = preferences.get(questionCode);
                 validateScore(score);
             }

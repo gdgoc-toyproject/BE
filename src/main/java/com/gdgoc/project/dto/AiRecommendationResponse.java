@@ -3,11 +3,12 @@ package com.gdgoc.project.dto;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 @JsonIgnoreProperties(ignoreUnknown = true)
 public record AiRecommendationResponse (
-        List<AiRecommendationItem> recommendations
+        List<Recommendation> recommendations
 ) {
     public record Recommendation(
             @JsonProperty("course_id")
@@ -19,7 +20,7 @@ public record AiRecommendationResponse (
             Integer rank,
 
             @JsonProperty("match_score")
-            Double matchScore,
+            BigDecimal matchScore,
 
             String reason,
 
