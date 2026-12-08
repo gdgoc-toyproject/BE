@@ -1,5 +1,7 @@
 package com.gdgoc.project.controller;
 
+import com.gdgoc.project.dto.LoginRequest;
+import com.gdgoc.project.dto.LoginResponse;
 import com.gdgoc.project.dto.SignupRequest;
 import com.gdgoc.project.dto.SignupResponse;
 import com.gdgoc.project.global.ApiResponse;
@@ -29,5 +31,14 @@ public class AuthController {
         SignupResponse response = authService.signup(request);
 
         return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.success(response));
+    }
+
+    // 로그인
+    @Operation(summary = "로그인", description = "회원가입한 사용자가 로그인합니다.")
+    @PostMapping("/login")
+    public ResponseEntity<ApiResponse<LoginResponse>> login(@RequestBody LoginRequest request) {
+        LoginResponse response = authService.login(request);
+
+        return ResponseEntity.status(HttpStatus.OK).body(ApiResponse.success(response));
     }
 }

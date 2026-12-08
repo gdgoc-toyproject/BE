@@ -13,6 +13,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
+import com.gdgoc.project.dto.LoginRequest;
+import com.gdgoc.project.dto.LoginResponse;
 
 @Service
 @RequiredArgsConstructor
@@ -72,5 +74,33 @@ public class AuthService {
             || request.password().getBytes(StandardCharsets.UTF_8).length > 72){
             throw new CustomException(ErrorCode.INVALID_PASSWORD);
         }
+    }
+
+    // 로그인
+    @Transactional(readOnly = true)
+    public LoginResponse login(LoginRequest request) {
+        // 입력값 검증
+        if(request == null || request.email() == null || request.email().isBlank() || request.password() == null || request.password().isBlank() ||
+        request.password().getBytes(StandardCharsets.UTF_8).length > 72) {
+            throw new CustomException(ErrorCode.LOGIN_FAILED);
+        }
+        // 이메일 정규화
+        String email = request.email().trim().toLowerCase(Locale.ROOT);
+
+        // 사용자 조회
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new CustomException(ErrorCode.LOGIN_FAILED));
+
+        // 비밀번호 검증
+        if(!passwordEncoder.matches(request.password(), user.getPassword())) {
+            throw new CustomException(ErrorCode.LOGIN_FAILED);
+        }
+
+        // 로그인 응답 반환
+        return new LoginResponse(
+                user.getUserId(),
+                user.getEmail(),
+                user.getNickname()
+        );
     }
 }
