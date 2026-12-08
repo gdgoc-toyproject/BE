@@ -76,6 +76,11 @@ public class CourseAnalysisService {
         // AI 서버 호출
         AiAnalysisResponse response = courseAnalysisClient.analyze(request);
 
+        // AI 응답 유효성 검증(AI 서버가 비어 있는 응답이나 집계 결과가 없는 응답을 반환하는지 판단)
+        if(response == null || response.getAggregatedResults() == null || response.getAggregatedResults().isEmpty()) {
+            throw new CustomException(ErrorCode.AI_SERVER_ERROR);
+        }
+
         // AI 분석 결과 DB 저장
         saveAnalysisResults(courseId, response);
 
@@ -134,6 +139,7 @@ public class CourseAnalysisService {
                 CourseAnalysis analysis = existingAnalysis.get();
 
                 analysis.update(
+                        professor,
                         result.getReviewCount(),
                         result.getAnalyzedReviewCount(),
                         result.getInsufficientData(),
@@ -212,10 +218,10 @@ public class CourseAnalysisService {
                                 analysis.getSection() != null
                                         ? analysis.getSection().getSectionId()
                                         : null,
-                                analysis.getReviewCount(),
                                 analysis.getProfessor() != null
                                         ? analysis.getProfessor().getProfessorId()
                                         : null,
+                                analysis.getReviewCount(),
                                 analysis.getAnalyzedReviewCount(),
                                 analysis.getInsufficientData(),
                                 analysis.getScores(),

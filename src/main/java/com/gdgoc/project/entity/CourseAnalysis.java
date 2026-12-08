@@ -76,6 +76,7 @@ public class CourseAnalysis {
         analysis.analysisScope = analysisScope;
 
         analysis.update(
+                professor,
                 reviewCount,
                 analyzedReviewCount,
                 insufficientData,
@@ -86,8 +87,9 @@ public class CourseAnalysis {
     }
 
     // 기존 분석 결과 갱신
-    public void update(Long reviewCount, Long analyzedReviewCount, Boolean insufficientData, Map<String, BigDecimal> scores, Map<String, Object> featureStatics)
+    public void update(Professor professor, Long reviewCount, Long analyzedReviewCount, Boolean insufficientData, Map<String, BigDecimal> scores, Map<String, Object> featureStatics)
     {
+        this.professor = professor;
         this.reviewCount = reviewCount;
         this.analyzedReviewCount = analyzedReviewCount;
         this.insufficientData = insufficientData;
