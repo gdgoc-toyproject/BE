@@ -25,7 +25,10 @@ public enum ErrorCode {
     INSUFFICIENT_COURSE_DATA(HttpStatus.UNPROCESSABLE_ENTITY, "분석에 필요한 강의평 데이터가 부족합니다."),
     ANALYSIS_NOT_FOUND(HttpStatus.NOT_FOUND, "강의 분석 결과가 존재하지 않습니다"),
     SURVEY_ANSWER_NOT_FOUND(HttpStatus.NOT_FOUND, "설문 응답을 찾을 수 없습니다."),
-    PROFILE_NOT_FOUND(HttpStatus.NOT_FOUND, "성향 분석 결과를 찾을 수 없습니다.");
+    PROFILE_NOT_FOUND(HttpStatus.NOT_FOUND, "성향 분석 결과를 찾을 수 없습니다."),
+    DUPLICATE_EMAIL(HttpStatus.CONFLICT, "이미 사용 중인 이메일입니다."),
+    INVALID_PASSWORD(HttpStatus.BAD_REQUEST, "비밀번호 형식이 올바르지 않습니다."),
+    LOGIN_FAILED(HttpStatus.UNAUTHORIZED, "이메일 또는 비밀번호가 올바르지 않습니다.");
 
     private final HttpStatus status;
     private final String message;
