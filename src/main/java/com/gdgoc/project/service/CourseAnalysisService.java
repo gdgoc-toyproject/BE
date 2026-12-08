@@ -134,6 +134,7 @@ public class CourseAnalysisService {
                 CourseAnalysis analysis = existingAnalysis.get();
 
                 analysis.update(
+                        professor,
                         result.getReviewCount(),
                         result.getAnalyzedReviewCount(),
                         result.getInsufficientData(),
