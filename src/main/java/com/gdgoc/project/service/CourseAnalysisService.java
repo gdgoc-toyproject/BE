@@ -212,10 +212,10 @@ public class CourseAnalysisService {
                                 analysis.getSection() != null
                                         ? analysis.getSection().getSectionId()
                                         : null,
-                                analysis.getReviewCount(),
                                 analysis.getProfessor() != null
                                         ? analysis.getProfessor().getProfessorId()
                                         : null,
+                                analysis.getReviewCount(),
                                 analysis.getAnalyzedReviewCount(),
                                 analysis.getInsufficientData(),
                                 analysis.getScores(),
