@@ -33,5 +33,9 @@ ai:
       base-url: https://gdgoc-recommendation-api.onrender.com
       recommend-path: /api/v1/recommend
 
+jwt:
+  secret: ${JWT_SECRET}
+  access-expiration: 3600000
+
 server:
     port: 8080
