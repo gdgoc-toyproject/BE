@@ -1,4 +1,4 @@
-package com.gdgoc.project.dto;
+package com.gdgoc.project.dto.ai;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.AllArgsConstructor;

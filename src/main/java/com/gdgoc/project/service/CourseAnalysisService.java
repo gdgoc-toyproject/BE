@@ -1,9 +1,9 @@
 package com.gdgoc.project.service;
 
 import com.gdgoc.project.client.CourseAnalysisClient;
-import com.gdgoc.project.dto.AiAnalysisRequest;
-import com.gdgoc.project.dto.AiAnalysisResponse;
-import com.gdgoc.project.dto.AiReviewRequest;
+import com.gdgoc.project.dto.ai.AiAnalysisRequest;
+import com.gdgoc.project.dto.ai.AiAnalysisResponse;
+import com.gdgoc.project.dto.ai.AiReviewRequest;
 import com.gdgoc.project.entity.*;
 import com.gdgoc.project.global.exception.CustomException;
 import com.gdgoc.project.global.exception.ErrorCode;
@@ -13,14 +13,12 @@ import com.gdgoc.project.repository.CourseAnalysisRepository;
 import com.gdgoc.project.repository.CourseSectionRepository;
 import com.gdgoc.project.repository.ProfessorRepository;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import com.gdgoc.project.dto.AiAggregatedResult;
+import com.gdgoc.project.dto.ai.AiAggregatedResult;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.Optional;
 import com.gdgoc.project.dto.CourseAnalysisResponse;
-import java.math.BigDecimal;
-import java.time.LocalDateTime;
+
 import java.util.List;
 import java.util.Map;
 

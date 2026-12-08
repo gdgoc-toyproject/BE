@@ -2,7 +2,7 @@ package com.gdgoc.project.service;
 
 import com.gdgoc.project.dto.RecommendationItemResponse;
 import com.gdgoc.project.dto.RecommendationResponse;
-import com.gdgoc.project.entity.Course;
+
 import java.util.Map;
 import com.gdgoc.project.entity.Recommendation;
 import com.gdgoc.project.global.exception.CustomException;
@@ -15,8 +15,8 @@ import org.springframework.stereotype.Service;
 import com.gdgoc.project.dto.RecommendationHistoryResponse;
 import java.util.List;
 import com.gdgoc.project.client.AiRecommendationClient;
-import com.gdgoc.project.dto.AiRecommendationRequest;
-import com.gdgoc.project.dto.AiRecommendationResponse;
+import com.gdgoc.project.dto.ai.AiRecommendationRequest;
+import com.gdgoc.project.dto.ai.AiRecommendationResponse;
 import com.gdgoc.project.dto.RecommendationRequest;
 
 @Service

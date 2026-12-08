@@ -2,7 +2,6 @@ package com.gdgoc.project.controller;
 
 import com.gdgoc.project.dto.RecommendationHistoryResponse;
 import com.gdgoc.project.dto.RecommendationResponse;
-import com.gdgoc.project.entity.Recommendation;
 import com.gdgoc.project.entity.User;
 import com.gdgoc.project.global.ApiResponse;
 import com.gdgoc.project.global.exception.CustomException;
@@ -19,8 +18,6 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import com.gdgoc.project.dto.AiRecommendationRequest;
-import com.gdgoc.project.dto.AiRecommendationResponse;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import com.gdgoc.project.dto.RecommendationRequest;

@@ -1,9 +1,9 @@
 package com.gdgoc.project.controller;
 
-import com.gdgoc.project.dto.LoginRequest;
-import com.gdgoc.project.dto.LoginResponse;
-import com.gdgoc.project.dto.SignupRequest;
-import com.gdgoc.project.dto.SignupResponse;
+import com.gdgoc.project.dto.auth.LoginRequest;
+import com.gdgoc.project.dto.auth.LoginResponse;
+import com.gdgoc.project.dto.auth.SignupRequest;
+import com.gdgoc.project.dto.auth.SignupResponse;
 import com.gdgoc.project.global.ApiResponse;
 import com.gdgoc.project.service.AuthService;
 import io.swagger.v3.oas.annotations.Operation;

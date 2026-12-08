@@ -1,4 +1,4 @@
-package com.gdgoc.project.dto;
+package com.gdgoc.project.dto.auth;
 
 public record SignupResponse (
         Long userId,

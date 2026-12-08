@@ -1,7 +1,7 @@
 package com.gdgoc.project.service;
 
-import com.gdgoc.project.dto.SignupRequest;
-import com.gdgoc.project.dto.SignupResponse;
+import com.gdgoc.project.dto.auth.SignupRequest;
+import com.gdgoc.project.dto.auth.SignupResponse;
 import com.gdgoc.project.entity.User;
 import com.gdgoc.project.global.exception.CustomException;
 import com.gdgoc.project.global.exception.ErrorCode;
@@ -13,8 +13,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
-import com.gdgoc.project.dto.LoginRequest;
-import com.gdgoc.project.dto.LoginResponse;
+import com.gdgoc.project.dto.auth.LoginRequest;
+import com.gdgoc.project.dto.auth.LoginResponse;
 
 @Service
 @RequiredArgsConstructor

@@ -1,7 +1,7 @@
 package com.gdgoc.project.client;
 
-import com.gdgoc.project.dto.AiAnalysisRequest;
-import com.gdgoc.project.dto.AiAnalysisResponse;
+import com.gdgoc.project.dto.ai.AiAnalysisRequest;
+import com.gdgoc.project.dto.ai.AiAnalysisResponse;
 import com.gdgoc.project.global.exception.CustomException;
 import com.gdgoc.project.global.exception.ErrorCode;
 import org.springframework.beans.factory.annotation.Value;

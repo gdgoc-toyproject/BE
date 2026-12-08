@@ -1,4 +1,4 @@
-package com.gdgoc.project.dto;
+package com.gdgoc.project.dto.ai;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;

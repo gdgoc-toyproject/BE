@@ -1,7 +1,6 @@
 package com.gdgoc.project.controller;
 
-import com.gdgoc.project.client.CourseAnalysisClient;
-import com.gdgoc.project.dto.AiAnalysisResponse;
+import com.gdgoc.project.dto.ai.AiAnalysisResponse;
 import com.gdgoc.project.global.ApiResponse;
 import com.gdgoc.project.service.CourseAnalysisService;
 import io.swagger.v3.oas.annotations.Operation;
