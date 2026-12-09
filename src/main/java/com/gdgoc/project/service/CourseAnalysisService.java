@@ -227,6 +227,7 @@ public class CourseAnalysisService {
                                 analysis.getAnalyzedReviewCount(),
                                 analysis.getInsufficientData(),
                                 analysis.getScores(),
+                                analysis.getAvoidanceCounts(),
                                 analysis.getFeatureStatics()
                         ))
                         .toList();

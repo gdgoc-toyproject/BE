@@ -36,10 +36,10 @@ public class AiAggregatedResult {
     @JsonProperty("insufficient_data")
     private Boolean insufficientData;
 
+    private Map<String, BigDecimal> scores;
+
     @JsonProperty("avoidance_counts")
     private Map<String, Integer> avoidanceCounts;
-
-    private Map<String, BigDecimal> scores;
 
     private Map<String, Object> features;
 }
