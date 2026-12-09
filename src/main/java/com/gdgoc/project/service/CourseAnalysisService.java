@@ -144,13 +144,14 @@ public class CourseAnalysisService {
                         result.getAnalyzedReviewCount(),
                         result.getInsufficientData(),
                         result.getScores(),
+                        result.getAvoidanceCounts(),
                         result.getFeatures()
                 );
             } else {
                 CourseAnalysis analysis = CourseAnalysis.create(
                         course,section,professor, scope, result.getReviewCount(),
                         result.getAnalyzedReviewCount(), result.getInsufficientData(),
-                        result.getScores(), result.getFeatures()
+                        result.getScores(), result.getAvoidanceCounts(), result.getFeatures()
                 );
                 courseAnalysisRepository.save(analysis);
             }
@@ -195,6 +196,7 @@ public class CourseAnalysisService {
                 analysis.getAnalyzedReviewCount(),
                 analysis.getInsufficientData(),
                 analysis.getScores(),
+                analysis.getAvoidanceCounts(),
                 analysis.getFeatureStatics(),
                 analysis.getAnalyzedAt());
     }
