@@ -14,6 +14,7 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -35,20 +36,6 @@ public class RecommendationController {
     private final UserRepository userRepository;
     private final RecommendationItemRepository recommendationItemRepository;
 
-    // AI 강의 추천 요청 API-->로그인 구현하고 쓰기
-//    @Operation(summary = "AI 강의 추천 요청", description = "성향 테스트 및 중요도 응답을 기반으로 맞춤형 강의를 추천합니다.")
-//    @SecurityRequirement(name = "bearerAuth")
-//    @PostMapping("/recommendations")
-//    public ApiResponse<AiRecommendationResponse> recommend(
-//            @RequestBody AiRecommendationRequest request, Principal principal
-//    ) {
-//        Long userId = getCurrentUserId(principal);
-//
-//        AiRecommendationRequest aiRequest = new AiRecommendationRequest(userId, request.answers(), request.importanceWeights(), request.nlpResponse());
-//
-//        return ApiResponse.success(recommendationService.recommend(aiRequest));
-//    }
-
     // AI 강의 추천 요청 API
     @Operation(
             summary = "AI 강의 추천 요청",
@@ -56,9 +43,9 @@ public class RecommendationController {
     )
     @PostMapping("/recommendations")
     public ApiResponse<Map<String, Long>> recommend(
-            @RequestBody RecommendationRequest request
+            @RequestBody RecommendationRequest request, @AuthenticationPrincipal Long userId
     ) {
-        Long recommendationId = recommendationService.recommend(request);
+        Long recommendationId = recommendationService.recommend(userId, request);
         return ApiResponse.success(Map.of("recommendationId", recommendationId));
     }
 
@@ -68,11 +55,9 @@ public class RecommendationController {
     @GetMapping("/recommendations/{recommendationId}")
     public ApiResponse<RecommendationResponse> getRecommendation(
             @Parameter(description = "추천 결과 ID", example = "1")
-            @PathVariable("recommendationId")
-            Long recommendationId,
-            Principal principal
+            @PathVariable("recommendationId") Long recommendationId,
+            @AuthenticationPrincipal Long userId
     ) {
-        Long userId = getCurrentUserId(principal);
 
         return ApiResponse.success(
                 recommendationService.getRecommendation(userId, recommendationId));
@@ -82,23 +67,9 @@ public class RecommendationController {
     @Operation(summary = "내 추천 기록 조회", description = "현재 사용자의 전체 추천 기록을 최신순으로 조회합니다.")
     @SecurityRequirement(name = "bearerAuth")
     @GetMapping("/users/me/recommendations")
-    public ApiResponse<List<RecommendationHistoryResponse>> getRecommendationHistory(Principal principal) {
-        Long userId = getCurrentUserId(principal);
+    public ApiResponse<List<RecommendationHistoryResponse>> getRecommendationHistory(@AuthenticationPrincipal Long userId) {
 
         return ApiResponse.success(recommendationService.getRecommendationHistory(userId));
     }
 
-    // 현재 사용자 ID 조회
-    private Long getCurrentUserId(Principal principal) {
-        if(principal == null) {
-            throw new CustomException(ErrorCode.UNAUTHORIZED);
-        }
-
-        User user = userRepository
-                .findByEmail(principal.getName())
-                .orElseThrow(() ->
-                        new CustomException(ErrorCode.UNAUTHORIZED));
-
-        return user.getUserId();
-    }
 }
