@@ -23,6 +23,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
+import java.util.HashMap;
 
 @Service
 @RequiredArgsConstructor
@@ -227,7 +228,7 @@ public class CourseAnalysisService {
                                 analysis.getAnalyzedReviewCount(),
                                 analysis.getInsufficientData(),
                                 analysis.getScores(),
-                                analysis.getAvoidanceCounts(),
+                                normalizeAvoidanceCounts(analysis.getAvoidanceCounts()),
                                 analysis.getFeatureStatics()
                         ))
                         .toList();
@@ -239,5 +240,24 @@ public class CourseAnalysisService {
                 "correction_logs", List.of()
         );
 
+    }
+
+    // 기존 NLP 분석 데이터와의 호환성 처리
+    private Map<String, Integer> normalizeAvoidanceCounts(
+            Map<String, Integer> avoidanceCounts
+    ) {
+        if(avoidanceCounts != null) {
+            return avoidanceCounts;
+        }
+
+        Map<String, Integer> counts = new HashMap<>();
+
+        counts.put("PRESENTATION", null);
+        counts.put("TEAM_PROJECT", null);
+        counts.put("WEEKLY_ASSIGNMENT", null);
+        counts.put("EXAM_HEAVY", null);
+        counts.put("STRICT_ATTENDANCE", null);
+
+        return counts;
     }
 }
