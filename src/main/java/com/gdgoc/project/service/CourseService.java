@@ -180,6 +180,7 @@ public class CourseService {
                         result.getAnalyzedReviewCount(),
                         result.getInsufficientData(),
                         result.getScores(),
+                        result.getAvoidanceCounts(),
                         result.getFeatureStatics(),
                         result.getAnalyzedAt()
                 ))

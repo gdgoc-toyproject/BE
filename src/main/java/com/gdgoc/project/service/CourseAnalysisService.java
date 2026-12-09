@@ -21,6 +21,7 @@ import com.gdgoc.project.dto.CourseAnalysisResponse;
 
 import java.util.List;
 import java.util.Map;
+import java.util.HashMap;
 
 @Service
 @RequiredArgsConstructor
@@ -142,13 +143,14 @@ public class CourseAnalysisService {
                         result.getAnalyzedReviewCount(),
                         result.getInsufficientData(),
                         result.getScores(),
+                        result.getAvoidanceCounts(),
                         result.getFeatures()
                 );
             } else {
                 CourseAnalysis analysis = CourseAnalysis.create(
                         course,section,professor, scope, result.getReviewCount(),
                         result.getAnalyzedReviewCount(), result.getInsufficientData(),
-                        result.getScores(), result.getFeatures()
+                        result.getScores(), result.getAvoidanceCounts(), result.getFeatures()
                 );
                 courseAnalysisRepository.save(analysis);
             }
@@ -193,6 +195,7 @@ public class CourseAnalysisService {
                 analysis.getAnalyzedReviewCount(),
                 analysis.getInsufficientData(),
                 analysis.getScores(),
+                analysis.getAvoidanceCounts(),
                 analysis.getFeatureStatics(),
                 analysis.getAnalyzedAt());
     }
@@ -223,6 +226,7 @@ public class CourseAnalysisService {
                                 analysis.getAnalyzedReviewCount(),
                                 analysis.getInsufficientData(),
                                 analysis.getScores(),
+                                normalizeAvoidanceCounts(analysis.getAvoidanceCounts()),
                                 analysis.getFeatureStatics()
                         ))
                         .toList();
@@ -234,5 +238,24 @@ public class CourseAnalysisService {
                 "correction_logs", List.of()
         );
 
+    }
+
+    // 기존 NLP 분석 데이터와의 호환성 처리
+    private Map<String, Integer> normalizeAvoidanceCounts(
+            Map<String, Integer> avoidanceCounts
+    ) {
+        if(avoidanceCounts != null) {
+            return avoidanceCounts;
+        }
+
+        Map<String, Integer> counts = new HashMap<>();
+
+        counts.put("PRESENTATION", null);
+        counts.put("TEAM_PROJECT", null);
+        counts.put("WEEKLY_ASSIGNMENT", null);
+        counts.put("EXAM_HEAVY", null);
+        counts.put("STRICT_ATTENDANCE", null);
+
+        return counts;
     }
 }

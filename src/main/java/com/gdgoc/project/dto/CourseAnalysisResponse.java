@@ -23,7 +23,8 @@ public class CourseAnalysisResponse {
     private Boolean insufficientData;
 
     private Map<String, BigDecimal> scores;
-    private Map<String, Object> features;
+    private Map<String, Integer> avoidanceCounts;
+    private Map<String, Object> featureStatics;
 
     private LocalDateTime analyzedAt;
 }

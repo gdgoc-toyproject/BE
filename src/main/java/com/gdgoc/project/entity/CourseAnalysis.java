@@ -38,6 +38,10 @@ public class CourseAnalysis {
     private Map<String, BigDecimal> scores;
 
     @JdbcTypeCode(SqlTypes.JSON)
+    @Column(name = "avoidance_counts", columnDefinition = "JSON")
+    private Map<String, Integer> avoidanceCounts;
+
+    @JdbcTypeCode(SqlTypes.JSON)
     @Column(nullable = false, columnDefinition = "JSON")
     private Map<String, Object> featureStatics;
 
@@ -66,6 +70,7 @@ public class CourseAnalysis {
             Long analyzedReviewCount,
             Boolean insufficientData,
             Map<String, BigDecimal> scores,
+            Map<String, Integer> avoidanceCounts,
             Map<String, Object> featureStatics
     ) {
         CourseAnalysis analysis = new CourseAnalysis();
@@ -81,13 +86,14 @@ public class CourseAnalysis {
                 analyzedReviewCount,
                 insufficientData,
                 scores,
+                avoidanceCounts,
                 featureStatics);
 
         return analysis;
     }
 
     // 기존 분석 결과 갱신
-    public void update(Professor professor, Long reviewCount, Long analyzedReviewCount, Boolean insufficientData, Map<String, BigDecimal> scores, Map<String, Object> featureStatics)
+    public void update(Professor professor, Long reviewCount, Long analyzedReviewCount, Boolean insufficientData, Map<String, BigDecimal> scores, Map<String, Integer> avoidanceCounts, Map<String, Object> featureStatics)
     {
         this.professor = professor;
         this.reviewCount = reviewCount;
@@ -95,6 +101,7 @@ public class CourseAnalysis {
         this.insufficientData = insufficientData;
         this.scores = scores;
         this.featureStatics = featureStatics;
+        this.avoidanceCounts = avoidanceCounts;
         this.analyzedAt = LocalDateTime.now();
     }
 }
