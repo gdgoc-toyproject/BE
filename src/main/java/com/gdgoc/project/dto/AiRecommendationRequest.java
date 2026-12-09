@@ -14,6 +14,8 @@ public record AiRecommendationRequest(
         @JsonProperty("importance_weights")
         List<ImportanceAnswer> importanceWeights,
 
+        List<String> avoidances,
+
         @JsonProperty("nlp_response")
         Map<String, Object> nlpResponse
 ) {
