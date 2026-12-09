@@ -5,6 +5,7 @@ import com.gdgoc.project.dto.auth.SignupResponse;
 import com.gdgoc.project.entity.User;
 import com.gdgoc.project.global.exception.CustomException;
 import com.gdgoc.project.global.exception.ErrorCode;
+import com.gdgoc.project.global.jwt.JwtTokenProvider;
 import com.gdgoc.project.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -22,6 +23,7 @@ public class AuthService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final JwtTokenProvider jwtTokenProvider;
 
     // 회원가입
     @Transactional
@@ -96,11 +98,15 @@ public class AuthService {
             throw new CustomException(ErrorCode.LOGIN_FAILED);
         }
 
+        // JWT 토큰 생성
+        String accessToken = jwtTokenProvider.generateAccessToken(user.getUserId());
+
         // 로그인 응답 반환
         return new LoginResponse(
                 user.getUserId(),
                 user.getEmail(),
-                user.getNickname()
+                user.getNickname(),
+                accessToken
         );
     }
 }
