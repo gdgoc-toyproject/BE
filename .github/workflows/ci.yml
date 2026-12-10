@@ -46,3 +46,11 @@ jobs:
 
       - name: Build and Test
         run: ./gradlew clean build
+
+      - name: Upload JARP
+        uses: actions/upload-artifact@v7
+        with:
+          name: spring-boot-jar
+          path: build/libs/*-SNAPSHOT.jar
+          if-no-files-found: error
+          retention-days: 3
