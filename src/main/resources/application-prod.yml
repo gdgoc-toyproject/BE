@@ -10,3 +10,9 @@ spring:
 
 cors:
   allowed-origins: ${CORS_ALLOWED_ORIGINS}
+
+server:
+  request:
+    header:
+      forwarded:
+        strategy: framework
