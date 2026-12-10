@@ -17,6 +17,9 @@ public record AiRecommendationResponse (
             @JsonProperty("section_id")
             Long sectionId,
 
+            @JsonProperty("professor_id")
+            Long professorId,
+
             Integer rank,
 
             @JsonProperty("match_score")

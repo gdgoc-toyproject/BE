@@ -59,15 +59,16 @@ public class RecommendationSaveService {
                 }
 
                 analysis = courseAnalysisRepository
-                        .findByCourse_CourseIdAndSection_SectionIdAndAnalysisScope(
-                                result.courseId(), result.sectionId(), "section"
+                        .findByCourse_CourseIdAndSection_SectionIdAndProfessor_ProfessorIdAndAnalysisScope
+                        (
+                                result.courseId(), result.sectionId(), section.getProfessor().getProfessorId(), "section"
                         )
                         .orElseThrow(() -> new CustomException(ErrorCode.ANALYSIS_NOT_FOUND));
             } else {
                 // 과목 단위 추천
                 analysis = courseAnalysisRepository
-                        .findByCourse_CourseIdAndAnalysisScopeAndSectionIsNull(
-                                result.courseId(), "course"
+                        .findByCourse_CourseIdAndProfessor_ProfessorIdAndAnalysisScopeAndSectionIsNull(
+                                result.courseId(), result.professorId(), "course"
                         )
                         .orElseThrow(() -> new CustomException(ErrorCode.ANALYSIS_NOT_FOUND));
             }

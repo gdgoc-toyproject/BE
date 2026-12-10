@@ -8,13 +8,18 @@ import java.util.Optional;
 
 @Repository
 public interface CourseAnalysisRepository extends JpaRepository<CourseAnalysis, Long> {
-    // 과목 단위 분석 결과 조회
-    Optional<CourseAnalysis> findByCourse_CourseIdAndAnalysisScopeAndSectionIsNull(Long courseId, String analysisScope);
+    // 과목·교수자 단위 분석 결과 조회
+    Optional<CourseAnalysis> findByCourse_CourseIdAndProfessor_ProfessorIdAndAnalysisScopeAndSectionIsNull(
+            Long courseId,
+            Long professorId,
+            String analysisScope
+    );
 
-    // 분반 단위 분석 결과 조회
-    Optional<CourseAnalysis> findByCourse_CourseIdAndSection_SectionIdAndAnalysisScope(
+    // 분반·교수자 단위 분석 결과 조회
+    Optional<CourseAnalysis> findByCourse_CourseIdAndSection_SectionIdAndProfessor_ProfessorIdAndAnalysisScope(
             Long courseId,
             Long sectionId,
+            Long professorId,
             String analysisScope
     );
 }

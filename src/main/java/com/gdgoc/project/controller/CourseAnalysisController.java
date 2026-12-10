@@ -39,9 +39,10 @@ public class CourseAnalysisController {
     @GetMapping("/courses/{courseId}")
     public ApiResponse<CourseAnalysisResponse> getAnalysis(
             @PathVariable Long courseId,
-            @RequestParam(required = false) Long sectionId
+            @RequestParam(required = false) Long sectionId,
+            @RequestParam Long professorId
     ) {
         return ApiResponse.success(
-                courseAnalysisService.getAnalysis(courseId, sectionId));
+                courseAnalysisService.getAnalysis(courseId, sectionId, professorId));
     }
 }

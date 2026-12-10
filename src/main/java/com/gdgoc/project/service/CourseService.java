@@ -165,8 +165,8 @@ public class CourseService {
 
         // 분반별 AI 분석 결과 조회
         CourseAnalysisResponse analysis = courseAnalysisRepository
-                .findByCourse_CourseIdAndSection_SectionIdAndAnalysisScope(
-                        courseId, sectionId, "section"
+                .findByCourse_CourseIdAndSection_SectionIdAndProfessor_ProfessorIdAndAnalysisScope(
+                        courseId, sectionId, professor.getProfessorId(), "section"
                 )
                 .map(result -> new CourseAnalysisResponse(
                         result.getCourseAnalysisId(),

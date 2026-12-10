@@ -94,6 +94,7 @@ public class CourseAnalysisService {
 
         for(AiAggregatedResult result : response.getAggregatedResults()) {
             Long sectionId = result.getSectionId();
+            Long professorId = result.getProfessorId();
             String scope = result.getAnalysisScope();
 
             // AI 응답의 과목 ID 검증
@@ -102,35 +103,41 @@ public class CourseAnalysisService {
             }
 
             CourseSection section = null;
-            Professor professor = null;
 
-            Optional<CourseAnalysis> existingAnalysis;
-
-            // 분반 단위 분석
-            if("section".equals(scope) && sectionId != null) {
-                section = courseSectionRepository.findById(sectionId)
-                        .orElseThrow(() -> new CustomException(ErrorCode.SECTION_NOT_FOUND));
-
-                if(!courseId.equals(section.getCourse().getCourseId())) {
-                    throw new CustomException(ErrorCode.AI_SERVER_ERROR);
-                }
-
-                existingAnalysis = courseAnalysisRepository
-                        .findByCourse_CourseIdAndSection_SectionIdAndAnalysisScope(courseId, sectionId, scope);
-            // 과목 단위 분석
-            } else if("course".equals(scope) && sectionId == null) {
-                existingAnalysis = courseAnalysisRepository
-                        .findByCourse_CourseIdAndAnalysisScopeAndSectionIsNull(courseId, scope);
-            } else {
+            // 교수자 ID 검증
+            if(professorId == null) {
                 throw new CustomException(ErrorCode.AI_SERVER_ERROR);
             }
 
             // 교수자 정보 조회
-            if(result.getProfessorId() != null) {
-                professor = professorRepository
-                        .findById(result.getProfessorId())
-                        .orElseThrow(() ->
-                                new CustomException(ErrorCode.AI_SERVER_ERROR));
+            Professor professor = professorRepository.findById(professorId)
+                    .orElseThrow(() -> new CustomException(ErrorCode.AI_SERVER_ERROR));
+
+            Optional<CourseAnalysis> existingAnalysis;
+
+            // 분반, 교수자 단위 분석
+            if("section".equals(scope) && sectionId != null) {
+                section = courseSectionRepository.findById(sectionId)
+                        .orElseThrow(() -> new CustomException(ErrorCode.SECTION_NOT_FOUND));
+
+                // 분반과 과목 ID 일치 여부 검증
+                if(!courseId.equals(section.getCourse().getCourseId())) {
+                    throw new CustomException(ErrorCode.AI_SERVER_ERROR);
+                }
+
+                // 분반과 교수자 ID 일치 여부 검증
+                if(section.getProfessor() == null || !professorId.equals(section.getProfessor().getProfessorId())) {
+                    throw new CustomException(ErrorCode.AI_SERVER_ERROR);
+                }
+
+                existingAnalysis = courseAnalysisRepository.findByCourse_CourseIdAndSection_SectionIdAndProfessor_ProfessorIdAndAnalysisScope(
+                        courseId, sectionId, professorId, scope);
+            } else if ("course".equals(scope) && sectionId == null) {
+                existingAnalysis = courseAnalysisRepository.
+                findByCourse_CourseIdAndProfessor_ProfessorIdAndAnalysisScopeAndSectionIsNull(
+                        courseId, professorId, scope);
+            } else {
+                throw new CustomException(ErrorCode.AI_SERVER_ERROR);
             }
 
             // 기존 분석 결과가 있는 경우 갱신
@@ -148,7 +155,7 @@ public class CourseAnalysisService {
                 );
             } else {
                 CourseAnalysis analysis = CourseAnalysis.create(
-                        course,section,professor, scope, result.getReviewCount(),
+                        course,section, professor, scope, result.getReviewCount(),
                         result.getAnalyzedReviewCount(), result.getInsufficientData(),
                         result.getScores(), result.getAvoidanceCounts(), result.getFeatures()
                 );
@@ -158,7 +165,7 @@ public class CourseAnalysisService {
     }
 
     @Transactional(readOnly = true)
-    public CourseAnalysisResponse getAnalysis(Long courseId, Long sectionId) {
+    public CourseAnalysisResponse getAnalysis(Long courseId, Long sectionId, Long professorId) {
         if(!courseRepository.existsById(courseId)) {
             throw new CustomException(ErrorCode.COURSE_NOT_FOUND);
         }
@@ -168,15 +175,15 @@ public class CourseAnalysisService {
         if(sectionId == null) {
             // 과목 단위 분석 결과 조회
             analysis = courseAnalysisRepository
-                    .findByCourse_CourseIdAndAnalysisScopeAndSectionIsNull(
-                            courseId, "course"
+                    .findByCourse_CourseIdAndProfessor_ProfessorIdAndAnalysisScopeAndSectionIsNull(
+                            courseId, professorId, "course"
                     )
                     .orElseThrow(() -> new CustomException(ErrorCode.ANALYSIS_NOT_FOUND));
         } else {
             // 분반 단위 분석 결과 조회
             analysis = courseAnalysisRepository
-                    .findByCourse_CourseIdAndSection_SectionIdAndAnalysisScope(
-                            courseId,sectionId,"section"
+                    .findByCourse_CourseIdAndSection_SectionIdAndProfessor_ProfessorIdAndAnalysisScope(
+                            courseId,sectionId,professorId, "section"
                     )
                     .orElseThrow(() -> new CustomException(ErrorCode.ANALYSIS_NOT_FOUND));
         }
