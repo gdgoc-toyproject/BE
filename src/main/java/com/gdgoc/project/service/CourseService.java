@@ -5,6 +5,7 @@ import com.gdgoc.project.dto.CourseListResponse;
 import com.gdgoc.project.dto.CourseResponse;
 import com.gdgoc.project.dto.CourseSectionResponse;
 import com.gdgoc.project.entity.Course;
+import com.gdgoc.project.entity.CourseAnalysis;
 import com.gdgoc.project.global.exception.CustomException;
 import com.gdgoc.project.global.exception.ErrorCode;
 import com.gdgoc.project.repository.CourseRepository;
@@ -26,6 +27,7 @@ import org.springframework.data.domain.Pageable;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -162,12 +164,26 @@ public class CourseService {
 
         Course course = section.getCourse();
         Professor professor = section.getProfessor();
+        Long professorId = professor != null
+                ? professor.getProfessorId()
+                : null;
 
         // 분반별 AI 분석 결과 조회
-        CourseAnalysisResponse analysis = courseAnalysisRepository
-                .findByCourse_CourseIdAndSection_SectionIdAndAnalysisScope(
-                        courseId, sectionId, "section"
-                )
+        Optional<CourseAnalysis> analysisResult;
+
+        if(professorId != null) {
+            analysisResult = courseAnalysisRepository
+                    .findByCourse_CourseIdAndSection_SectionIdAndProfessor_ProfessorIdAndAnalysisScope(
+                            courseId, sectionId, professorId, "section"
+                    );
+        } else {
+            analysisResult = courseAnalysisRepository
+                    .findByCourse_CourseIdAndSection_SectionIdAndProfessorIsNullAndAnalysisScope(
+                            courseId, sectionId, "section"
+                    );
+        }
+
+        CourseAnalysisResponse analysis = analysisResult
                 .map(result -> new CourseAnalysisResponse(
                         result.getCourseAnalysisId(),
                         result.getCourse().getCourseId(),
@@ -200,9 +216,13 @@ public class CourseService {
                 section.getSemester(),
                 section.getSectionNumber(),
 
-                professor.getProfessorId(),
-                professor.getName(),
-                professor.getDepartment(),
+                professorId,
+                professor != null
+                    ? professor.getName()
+                    : null,
+                professor != null
+                    ? professor.getDepartment()
+                    : null,
 
                 analysis
         );

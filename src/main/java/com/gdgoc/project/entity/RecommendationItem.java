@@ -37,6 +37,10 @@ public class RecommendationItem {
     private CourseSection section;
 
     @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "professor_id")
+    private Professor professor;
+
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "course_analysis_id", nullable = false)
     private CourseAnalysis courseAnalysis;
 
@@ -53,6 +57,7 @@ public class RecommendationItem {
             Recommendation recommendation,
             Course course,
             CourseSection courseSection,
+            Professor professor,
             CourseAnalysis courseAnalysis,
             BigDecimal matchScore,
             Integer rankOrder,
@@ -64,6 +69,7 @@ public class RecommendationItem {
         item.recommendation = recommendation;
         item.course = course;
         item.section = courseSection;
+        item.professor = professor;
         item.courseAnalysis = courseAnalysis;
         item.matchScore = matchScore;
         item.rankOrder = rankOrder;

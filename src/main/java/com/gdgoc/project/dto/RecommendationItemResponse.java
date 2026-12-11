@@ -15,6 +15,7 @@ public class RecommendationItemResponse {
     private String courseName;
     private Long sectionId;
     private Integer sectionNumber;
+    private Long professorId;
     private String professorName;
     private Long courseAnalysisId;
     private BigDecimal matchScore;
