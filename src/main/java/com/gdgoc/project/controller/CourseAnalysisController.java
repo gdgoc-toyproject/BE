@@ -40,7 +40,7 @@ public class CourseAnalysisController {
     public ApiResponse<CourseAnalysisResponse> getAnalysis(
             @PathVariable Long courseId,
             @RequestParam(required = false) Long sectionId,
-            @RequestParam Long professorId
+            @RequestParam(required = false) Long professorId
     ) {
         return ApiResponse.success(
                 courseAnalysisService.getAnalysis(courseId, sectionId, professorId));

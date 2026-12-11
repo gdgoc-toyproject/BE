@@ -1,6 +1,6 @@
 package com.gdgoc.project.service;
 
-import com.gdgoc.project.dto.AiRecommendationResponse;
+import com.gdgoc.project.dto.ai.AiRecommendationResponse;
 import com.gdgoc.project.entity.*;
 import com.gdgoc.project.global.exception.CustomException;
 import com.gdgoc.project.global.exception.ErrorCode;
@@ -85,7 +85,9 @@ public class RecommendationSaveService {
                 }
 
                 // 분반과 AI 응답의 교수자 일치 여부 확인
-                if(professorId != null && !section.getProfessor().getProfessorId().equals(professorId)) {
+                if (professorId != null
+                        && (section.getProfessor() == null
+                        || !professorId.equals(section.getProfessor().getProfessorId()))) {
                     throw new CustomException(ErrorCode.AI_SERVER_ERROR);
                 }
 

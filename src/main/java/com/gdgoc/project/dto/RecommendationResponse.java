@@ -13,7 +13,7 @@ public class RecommendationResponse {
     private Long recommendationId;
     private Long profileId;
     private String status;
-    private List<RecommendationItemResponse> recommedations;
+    private List<RecommendationItemResponse> recommendations;
     private LocalDateTime createdAt;
     private LocalDateTime completedAt;
 }
