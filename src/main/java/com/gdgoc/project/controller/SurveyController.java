@@ -14,6 +14,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -35,24 +36,11 @@ public class SurveyController {
     @Operation(summary = "성향 테스트 응답 저장", description = "사용자의 성향 테스트 응답을 JSON 형태로 저장합니다.")
     @PostMapping("/answers")
     public ResponseEntity<ApiResponse<SurveyAnswerResponse>> savedAnswers(
-            @RequestBody SurveyAnswerRequest request, Principal principal
+            @RequestBody SurveyAnswerRequest request, @AuthenticationPrincipal Long userId
             ) {
-        Long userId = getCurrentUserId(principal);
         SurveyAnswerResponse response = surveyAnswerService.saveAnswers(userId, request);
         return ResponseEntity
                 .status(HttpStatus.CREATED)
                 .body(ApiResponse.success(response));
-    }
-
-    // 로그인한 사용자 id 조회
-    private Long getCurrentUserId(Principal principal) {
-        if(principal == null) {
-            throw new CustomException(ErrorCode.UNAUTHORIZED);
-        }
-
-        return userRepository.findByEmail(principal.getName())
-                .orElseThrow(() -> new CustomException(ErrorCode.UNAUTHORIZED))
-                .getUserId();
-
     }
 }

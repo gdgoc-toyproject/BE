@@ -3,7 +3,6 @@ spring:
         name: project
 
     datasource:
-        url: jdbc:mysql://localhost:3306/course_recommend?serverTimezone=Asia/Seoul
         username: ${DB_USERNAME}
         password: ${DB_PASSWORD}
         driver-class-name: com.mysql.cj.jdbc.Driver
@@ -11,10 +10,6 @@ spring:
     jpa:
         hibernate:
           ddl-auto: validate
-        show-sql: true
-        properties:
-           hibernate:
-             format_sql: true
 
 springdoc:
     swagger-ui:
@@ -30,8 +25,12 @@ ai:
       analyze-path: /api/v1/reviews/analyze
 
     recommendation:
-      base-url: https://gdgoc-recommendation-api.onrender.com
+      base-url: ${AI_RECOMMENDATION_BASE_URL:https://gdgoc-recommendation-api.onrender.com}
       recommend-path: /api/v1/recommend
 
+jwt:
+  secret: ${JWT_SECRET}
+  access-expiration: 3600000
+
 server:
-    port: 8080
+    port: ${PORT:8080}

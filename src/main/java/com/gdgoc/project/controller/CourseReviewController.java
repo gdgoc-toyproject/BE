@@ -19,8 +19,8 @@ public class CourseReviewController {
 
     private final CourseReviewService courseReviewService;
 
-    // 강의 목록 조회 API
-    @Operation(summary = "강의 리뷰 목록 조회", description = "과목별 강의 리뷰를 조회하며 분반 필터링과 페이지네이션을 제공합니다.")
+    // 강의평 목록 조회 API
+    @Operation(summary = "강의평 목록 조회", description = "과목별 강의평을 조회하며 분반 필터링과 페이지네이션을 제공합니다.")
     @GetMapping
     public ApiResponse<CourseReviewListResponse> getCourseReviews(
             @Parameter(description = "과목 ID", example = "1")

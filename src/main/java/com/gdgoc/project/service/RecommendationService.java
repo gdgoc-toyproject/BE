@@ -1,23 +1,23 @@
 package com.gdgoc.project.service;
 
+import com.gdgoc.project.client.AiRecommendationClient;
+import com.gdgoc.project.dto.RecommendationHistoryResponse;
 import com.gdgoc.project.dto.RecommendationItemResponse;
+import com.gdgoc.project.dto.RecommendationRequest;
 import com.gdgoc.project.dto.RecommendationResponse;
-import com.gdgoc.project.entity.Course;
-import java.util.Map;
+import com.gdgoc.project.dto.ai.AiRecommendationRequest;
+import com.gdgoc.project.dto.ai.AiRecommendationResponse;
 import com.gdgoc.project.entity.Recommendation;
 import com.gdgoc.project.global.exception.CustomException;
 import com.gdgoc.project.global.exception.ErrorCode;
 import com.gdgoc.project.repository.RecommendationItemRepository;
 import com.gdgoc.project.repository.RecommendationRepository;
-import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-import com.gdgoc.project.dto.RecommendationHistoryResponse;
+import org.springframework.transaction.annotation.Transactional;
+
 import java.util.List;
-import com.gdgoc.project.client.AiRecommendationClient;
-import com.gdgoc.project.dto.AiRecommendationRequest;
-import com.gdgoc.project.dto.AiRecommendationResponse;
-import com.gdgoc.project.dto.RecommendationRequest;
+import java.util.Map;
 
 @Service
 @RequiredArgsConstructor
@@ -31,13 +31,20 @@ public class RecommendationService {
     private final RecommendationSaveService recommendationSaveService;
 
     // AI 강의 추천 요청 및 결과 저장
-    public Long recommend(RecommendationRequest request) {
-
-        Long userId = request.userId();
-        Long profileId = request.profileId();
+    public Long recommend(Long userId, RecommendationRequest request) {
 
         // 요청 데이터 유효성 검사
-        if (userId == null || profileId == null) {
+        if(userId == null) {
+            throw new CustomException(ErrorCode.UNAUTHORIZED);
+        }
+
+        if(request == null) {
+            throw new CustomException(ErrorCode.INVALID_PARAMETER);
+        }
+
+        Long profileId = request.profileId();
+
+        if (profileId == null || profileId <=0) {
             throw new CustomException(ErrorCode.INVALID_PARAMETER);
         }
 

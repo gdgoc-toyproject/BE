@@ -1,6 +1,6 @@
 package com.gdgoc.project.service;
 
-import com.gdgoc.project.dto.AiRecommendationRequest;
+import com.gdgoc.project.dto.ai.AiRecommendationRequest;
 import com.gdgoc.project.entity.UserProfile;
 import com.gdgoc.project.global.exception.CustomException;
 import com.gdgoc.project.global.exception.ErrorCode;
