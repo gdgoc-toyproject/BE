@@ -57,7 +57,6 @@ jobs:
 
   deploy:
     needs: build
-    if: ${{ false }}
     runs-on: ubuntu-latest
     environment: production
     timeout-minutes: 15
