@@ -16,7 +16,7 @@ public class AiClientConfig {
     {
         SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
         factory.setConnectTimeout(10000);
-        factory.setReadTimeout(10000);
+        factory.setReadTimeout(180000);
 
         return RestClient.builder()
                 .baseUrl(baseUrl)
@@ -32,7 +32,7 @@ public class AiClientConfig {
         SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
 
         factory.setConnectTimeout(10000);
-        factory.setReadTimeout(12000);
+        factory.setReadTimeout(180000);
 
         return RestClient.builder()
                 .baseUrl(baseUrl)
