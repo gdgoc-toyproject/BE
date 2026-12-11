@@ -7,12 +7,14 @@ import org.springframework.data.repository.query.Param;
 
 import java.util.List;
 
-public interface RecommendationItemRepository extends JpaRepository<RecommendationItem, Long> {
+public interface RecommendationItemRepository
+        extends JpaRepository<RecommendationItem, Long> {
+
     @Query("""
         SELECT i FROM RecommendationItem i
         JOIN FETCH i.course
-        LEFT JOIN FETCH i.section s
-        LEFT JOIN FETCH s.professor
+        LEFT JOIN FETCH i.section
+        LEFT JOIN FETCH i.professor
         JOIN FETCH i.courseAnalysis
         WHERE i.recommendation.recommendationId = :recommendationId
         ORDER BY i.rankOrder ASC,

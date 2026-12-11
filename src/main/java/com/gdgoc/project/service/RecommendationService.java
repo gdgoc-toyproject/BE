@@ -102,9 +102,12 @@ public class RecommendationService {
                                         ? item.getSection().getSectionNumber()
                                         : null,
 
-                                item.getSection() != null
-                                        && item.getSection().getProfessor() != null
-                                        ? item.getSection().getProfessor().getName()
+                                item.getProfessor() != null
+                                        ? item.getProfessor().getProfessorId()
+                                        : null,
+
+                                item.getProfessor() != null
+                                        ? item.getProfessor().getName()
                                         : null,
                                 item.getCourseAnalysis().getCourseAnalysisId(),
                                 item.getMatchScore(),
