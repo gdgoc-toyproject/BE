@@ -28,7 +28,9 @@ public enum ErrorCode {
     PROFILE_NOT_FOUND(HttpStatus.NOT_FOUND, "성향 분석 결과를 찾을 수 없습니다."),
     DUPLICATE_EMAIL(HttpStatus.CONFLICT, "이미 사용 중인 이메일입니다."),
     INVALID_PASSWORD(HttpStatus.BAD_REQUEST, "비밀번호는 영문, 숫자, 특수문자를 포함하여 8자 이상이어야 합니다."),
-    LOGIN_FAILED(HttpStatus.UNAUTHORIZED, "이메일 또는 비밀번호가 올바르지 않습니다.");
+    LOGIN_FAILED(HttpStatus.UNAUTHORIZED, "이메일 또는 비밀번호가 올바르지 않습니다."),
+    DUPLICATE_FAVORITE(HttpStatus.CONFLICT, "이미 관심 과목에 등록된 강의입니다."),
+    FAVORITE_NOT_FOUND(HttpStatus.NOT_FOUND, "등록된 관심 과목을 찾을 수 없습니다.");
 
     private final HttpStatus status;
     private final String message;

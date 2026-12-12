@@ -17,7 +17,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 @Profile("local")
-@Tag(name = "AI ANALYSIS", description = "강의평 AI 분석 연동 테스트")
+@Tag(name = "COURSE ANALYSIS", description = "강의평 AI 분석 연동 테스트")
 @RestController
 @RequestMapping("/api/v1/analysis")
 @RequiredArgsConstructor
