@@ -44,13 +44,13 @@ public class AuthService {
         String encodedPassword = passwordEncoder.encode(request.password());
 
         // 사용자 생성
-        User user = User.create(email, encodedPassword, request.nickname().trim(), request.major(), request.gradeNum());
+        User user = User.create(email, encodedPassword, request.nickname().trim(), request.major(), request.grade());
 
         // DB 저장
         User savedUser = userRepository.save(user);
 
         // 응답 반환
-        return new SignupResponse(savedUser.getUserId(), savedUser.getEmail(), savedUser.getNickname(), savedUser.getMajor(), savedUser.getGradeNum());
+        return new SignupResponse(savedUser.getUserId(), savedUser.getEmail(), savedUser.getNickname(), savedUser.getMajor(), savedUser.getGrade());
     }
 
     // 회원가입 입력값 검증
@@ -65,15 +65,17 @@ public class AuthService {
             || request.nickname().trim().length() > 50
             || (request.major() != null
                 && request.major().length() > 30)
-            || (request.gradeNum() != null
-                && request.gradeNum().length() > 100)) {
+            || request.grade() == null) {
             throw new CustomException(ErrorCode.INVALID_INPUT);
         }
 
         if(request.password() == null
             || request.password().isBlank()
             || request.password().length() < 8
-            || request.password().getBytes(StandardCharsets.UTF_8).length > 72){
+            || request.password().getBytes(StandardCharsets.UTF_8).length > 72
+            || !request.password().matches(".*[a-zA-Z].*")
+            || !request.password().matches(".*[0-9].*")
+            || !request.password().matches(".*[!@#$%^&*()_+=?~.-].*")) {
             throw new CustomException(ErrorCode.INVALID_PASSWORD);
         }
     }
