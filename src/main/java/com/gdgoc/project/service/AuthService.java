@@ -72,7 +72,10 @@ public class AuthService {
         if(request.password() == null
             || request.password().isBlank()
             || request.password().length() < 8
-            || request.password().getBytes(StandardCharsets.UTF_8).length > 72){
+            || request.password().getBytes(StandardCharsets.UTF_8).length > 72
+            || !request.password().matches(".*[a-zA-Z].*")
+            || !request.password().matches(".*[0-9].*")
+            || !request.password().matches(".*[!@#$%^&*()_+=?~.-].*")) {
             throw new CustomException(ErrorCode.INVALID_PASSWORD);
         }
     }
