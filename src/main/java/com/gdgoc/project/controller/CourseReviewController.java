@@ -11,7 +11,7 @@ import jakarta.annotation.PreDestroy;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
-@Tag(name = "REVIEW", description = "강의 리뷰 관련 API")
+@Tag(name = "REVIEW", description = "강의평 관련 API")
 @RestController
 @RequestMapping("/api/v1/courses/{courseId}/reviews")
 @RequiredArgsConstructor
@@ -20,7 +20,7 @@ public class CourseReviewController {
     private final CourseReviewService courseReviewService;
 
     // 강의평 목록 조회 API
-    @Operation(summary = "강의평 목록 조회", description = "과목별 강의평을 조회하며 분반 필터링과 페이지네이션을 제공합니다.")
+    @Operation(summary = "강의평 목록 조회", description = "교수자 및 분반별 강의평을 조회하며 분반 필터링과 페이지네이션을 제공합니다.")
     @GetMapping
     public ApiResponse<CourseReviewListResponse> getCourseReviews(
             @Parameter(description = "과목 ID", example = "1")
