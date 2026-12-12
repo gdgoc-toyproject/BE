@@ -30,8 +30,9 @@ public class User {
     @Column(length = 30)
     private String major;
 
-    @Column(name = "grade_num", length = 100)
-    private String gradeNum;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "grade", length = 20)
+    private Grade grade;
 
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;
@@ -40,14 +41,14 @@ public class User {
     private LocalDateTime updatedAt;
 
     // 회원가입 사용자 생성
-    public static User create(String email, String password, String nickname, String major, String gradeNum) {
+    public static User create(String email, String password, String nickname, String major, Grade grade) {
         User user = new User();
 
         user.email = email;
         user.password = password;
         user.nickname = nickname;
         user.major = major;
-        user.gradeNum = gradeNum;
+        user.grade = grade;
 
         LocalDateTime now = LocalDateTime.now();
 
