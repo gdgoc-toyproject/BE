@@ -2,6 +2,7 @@ package com.gdgoc.project.global.config;
 
 import com.gdgoc.project.global.jwt.JwtAuthenticationFilter;
 import com.gdgoc.project.global.jwt.JwtTokenProvider;
+import com.gdgoc.project.service.LoginSessionService;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
@@ -41,7 +42,7 @@ public class SecurityConfig {
 
     // Spring Security 설정
     @Bean
-    public SecurityFilterChain filterChain(HttpSecurity http)
+    public SecurityFilterChain filterChain(HttpSecurity http, LoginSessionService loginSessionService)
             throws Exception {
 
         http
@@ -80,7 +81,7 @@ public class SecurityConfig {
                         .successHandler(oAuth2SuccessHandler)
                         .failureHandler(oAuth2FailureHandler));
         http.addFilterBefore(
-                new JwtAuthenticationFilter(jwtTokenProvider),
+                new JwtAuthenticationFilter(jwtTokenProvider, loginSessionService),
                 UsernamePasswordAuthenticationFilter.class
         );
 

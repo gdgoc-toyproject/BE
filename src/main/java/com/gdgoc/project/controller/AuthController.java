@@ -5,17 +5,17 @@ import com.gdgoc.project.dto.auth.LoginResponse;
 import com.gdgoc.project.dto.auth.SignupRequest;
 import com.gdgoc.project.dto.auth.SignupResponse;
 import com.gdgoc.project.global.ApiResponse;
+import com.gdgoc.project.global.jwt.JwtAuthenticationFilter;
 import com.gdgoc.project.service.AuthService;
+import com.gdgoc.project.service.LoginSessionService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.*;
 import com.gdgoc.project.dto.auth.SocialLoginExchangeRequest;
 import org.springframework.http.CacheControl;
 
@@ -26,6 +26,7 @@ import org.springframework.http.CacheControl;
 public class AuthController {
 
     private final AuthService authService;
+    private final LoginSessionService loginSessionService;
 
     // 회원가입
     @SecurityRequirement
@@ -56,5 +57,16 @@ public class AuthController {
         return ResponseEntity.ok()
                 .cacheControl(CacheControl.noStore())
                 .body(ApiResponse.success(response));
+    }
+
+    // 로그아웃
+    @Operation(summary = "로그아웃", description = "현재 로그인 세션을 폐기합니다.")
+    @PostMapping("/logout")
+    public ResponseEntity<ApiResponse<Void>> logout(@AuthenticationPrincipal Long userId, @RequestAttribute(JwtAuthenticationFilter.SESSION_ID_ATTRIBUTE) String sessionId) {
+        loginSessionService.revokeSession(sessionId, userId);
+
+        return ResponseEntity.ok()
+                .cacheControl(CacheControl.noStore())
+                .body(ApiResponse.success(null));
     }
 }

@@ -25,6 +25,7 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final JwtTokenProvider jwtTokenProvider;
     private final SocialLoginCodeService socialLoginCodeService;
+    private final LoginSessionService loginSessionService;
 
     // 회원가입
     @Transactional
@@ -82,7 +83,7 @@ public class AuthService {
     }
 
     // 로그인
-    @Transactional(readOnly = true)
+    @Transactional
     public LoginResponse login(LoginRequest request) {
         // 입력값 검증
         if(request == null || request.email() == null || request.email().isBlank() || request.password() == null || request.password().isBlank() ||
@@ -101,8 +102,11 @@ public class AuthService {
             throw new CustomException(ErrorCode.LOGIN_FAILED);
         }
 
+        // 로그인 세션 생성
+        String sessionId = loginSessionService.createSession(user);
+
         // JWT 토큰 생성
-        String accessToken = jwtTokenProvider.generateAccessToken(user.getUserId());
+        String accessToken = jwtTokenProvider.generateAccessToken(user.getUserId(), sessionId);
 
         // 로그인 응답 반환
         return new LoginResponse(
@@ -114,7 +118,7 @@ public class AuthService {
     }
 
     // 소셜 로그인 인증 코드 교환
-    @Transactional(readOnly = true)
+    @Transactional
     public LoginResponse exchangeSocialCode(SocialLoginExchangeRequest request) {
         // 입력값 검증
         if(request == null || request.code() == null || request.code().isBlank() || request.code().length() != 43 || request.codeVerifier() == null || request.codeVerifier().isBlank()) {
@@ -128,8 +132,11 @@ public class AuthService {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new CustomException(ErrorCode.SOCIAL_LOGIN_FAILED));
 
+        // 로그인 세션 생성
+        String sessionId = loginSessionService.createSession(user);
+
         // UNI:FIT 자체 JWT 발급
-        String accessToken = jwtTokenProvider.generateAccessToken(userId);
+        String accessToken = jwtTokenProvider.generateAccessToken(userId, sessionId);
 
         // 로그인 응답 반환
         return new LoginResponse(user.getUserId(), user.getEmail(), user.getNickname(), accessToken);
