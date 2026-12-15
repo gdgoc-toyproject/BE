@@ -9,5 +9,22 @@ spring:
       ddl-auto: create-drop
     show-sql: false
 
+  security:
+    oauth2:
+      client:
+        registration:
+          google:
+            client-id: test-google-client-id
+            client-secret: test-google-client-secret
+          kakao:
+            client-id: test-kakao-client-id
+            client-secret: test-kakao-client-secret
+
 cors:
   allowed-origins: http://localhost:5173
+
+oauth:
+  frontend-callback-url: http://localhost:5173/oauth/callback
+
+jwt:
+  secret: dGVzdC1vbmx5LWp3dC1zaWduaW5nLWtleS0zMi1ieXRlcy1taW5pbXVt
