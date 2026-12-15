@@ -6,6 +6,7 @@ import com.gdgoc.project.service.SocialAuthService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken;
@@ -21,6 +22,9 @@ public class OAuth2SuccessHandler implements AuthenticationSuccessHandler {
     private final SocialUserInfoMapper socialUserInfoMapper;
     private final SocialAuthService socialAuthService;
     private final SocialLoginCodeService socialLoginCodeService;
+
+    @Value("${oauth.frontend-callback-url}")
+    private String frontendCallbackUrl;
 
     @Override
     public void onAuthenticationSuccess(HttpServletRequest request, HttpServletResponse response, Authentication authentication)
@@ -55,8 +59,8 @@ public class OAuth2SuccessHandler implements AuthenticationSuccessHandler {
             String code = socialLoginCodeService.issue(userId, codeChallenge);
 
             // 임시 로컬 테스트 응답
-            response.setStatus(HttpServletResponse.SC_OK);
-            response.getWriter().write("{\"success\":true,\"code\":\"" + code + "\"}");
+            response.setHeader("Referrer-Policy", "no-referrer");
+            response.sendRedirect(frontendCallbackUrl + "#code=" + code);
         } catch (CustomException e) {
 //            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
 //            response.getWriter().write("{\"success\":false,\"message\":\"SOCIAL_LOGIN_FAILED\"}");
@@ -71,15 +75,9 @@ public class OAuth2SuccessHandler implements AuthenticationSuccessHandler {
     }
 
     private void writeFailureResponse(HttpServletResponse response) throws IOException {
-        response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-        response.getWriter().write(
-                """
-        {
-            "success": false,
-            "code": "SOCIAL_LOGIN_FAILED",
-            "message": "소셜 로그인에 실패했습니다. 다시 시도해 주세요."
-        }
-        """
-        );
+        response.setHeader("Cache-Control", "no-store");
+        response.setHeader("Referrer-Policy", "no-referrer");
+
+        response.sendRedirect(frontendCallbackUrl + "#error=SOCIAL_LOGIN_FAILED");
     }
 }

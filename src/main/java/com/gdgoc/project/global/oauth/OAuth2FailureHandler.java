@@ -6,9 +6,13 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.authentication.AuthenticationFailureHandler;
 import org.springframework.stereotype.Component;
 import org.springframework.security.core.AuthenticationException;import java.io.IOException;
+import org.springframework.beans.factory.annotation.Value;
 
 @Component
 public class OAuth2FailureHandler implements AuthenticationFailureHandler {
+
+    @Value("${oauth.frontend-callback-url}")
+    private String frontendCallbackUrl;
 
     @Override
     public void onAuthenticationFailure(HttpServletRequest request, HttpServletResponse response, AuthenticationException exception)
@@ -20,17 +24,8 @@ public class OAuth2FailureHandler implements AuthenticationFailureHandler {
         }
 
         response.setHeader("Cache-Control", "no-store");
-        response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-        response.setContentType("application/json;charset=UTF-8");
+        response.setHeader("Referrer-Policy", "no-referrer");
 
-        response.getWriter().write(
-                """
-        {
-            "success": false,
-            "code": "SOCIAL_LOGIN_FAILED",
-            "message": "소셜 로그인에 실패했습니다. 다시 시도해 주세요."
-        }
-        """
-        );
+        response.sendRedirect(frontendCallbackUrl + "#error=SOCIAL_LOGIN_FAILED");
     }
 }
