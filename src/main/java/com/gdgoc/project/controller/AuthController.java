@@ -12,11 +12,12 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import com.gdgoc.project.dto.auth.SocialLoginExchangeRequest;
+import org.springframework.http.CacheControl;
 
 @Tag(name = "AUTH", description = "회원가입 및 로그인 API")
 @RestController
@@ -44,5 +45,16 @@ public class AuthController {
         LoginResponse response = authService.login(request);
 
         return ResponseEntity.status(HttpStatus.OK).body(ApiResponse.success(response));
+    }
+
+    // 소셜 로그인 인증 코드 교환
+    @SecurityRequirement
+    @Operation(summary = "소셜 로그인 인증 코드 교환", description = "일회용 인증 코드를 JWT로 교환합니다.")
+    @PostMapping("/social/exchange")
+    public ResponseEntity<ApiResponse<LoginResponse>> exchangeSocialCode(@RequestBody SocialLoginExchangeRequest request) {
+        LoginResponse response = authService.exchangeSocialCode(request);
+        return ResponseEntity.ok()
+                .cacheControl(CacheControl.noStore())
+                .body(ApiResponse.success(response));
     }
 }

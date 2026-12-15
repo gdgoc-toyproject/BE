@@ -11,7 +11,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.security.crypto.password.PasswordEncoder;
-
+import com.gdgoc.project.dto.auth.SocialLoginExchangeRequest;
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 import com.gdgoc.project.dto.auth.LoginRequest;
@@ -24,6 +24,7 @@ public class AuthService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtTokenProvider jwtTokenProvider;
+    private final SocialLoginCodeService socialLoginCodeService;
 
     // 회원가입
     @Transactional
@@ -95,8 +96,8 @@ public class AuthService {
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new CustomException(ErrorCode.LOGIN_FAILED));
 
-        // 비밀번호 검증
-        if(!passwordEncoder.matches(request.password(), user.getPassword())) {
+        // 소셜 회원의 비밀번호 로그인 차단 및 비밀번호 검증
+        if(user.getPassword() == null || !passwordEncoder.matches(request.password(), user.getPassword())) {
             throw new CustomException(ErrorCode.LOGIN_FAILED);
         }
 
@@ -110,5 +111,27 @@ public class AuthService {
                 user.getNickname(),
                 accessToken
         );
+    }
+
+    // 소셜 로그인 인증 코드 교환
+    @Transactional(readOnly = true)
+    public LoginResponse exchangeSocialCode(SocialLoginExchangeRequest request) {
+        // 입력값 검증
+        if(request == null || request.code() == null || request.code().isBlank() || request.code().length() != 43 || request.codeVerifier() == null || request.codeVerifier().isBlank()) {
+            throw new CustomException(ErrorCode.INVALID_SOCIAL_LOGIN_CODE);
+        }
+
+        // 일회용 인증 코드 검증 및 사용 처리
+        Long userId = socialLoginCodeService.consume(request.code(), request.codeVerifier());
+
+        // 사용자 조회
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new CustomException(ErrorCode.SOCIAL_LOGIN_FAILED));
+
+        // UNI:FIT 자체 JWT 발급
+        String accessToken = jwtTokenProvider.generateAccessToken(userId);
+
+        // 로그인 응답 반환
+        return new LoginResponse(user.getUserId(), user.getEmail(), user.getNickname(), accessToken);
     }
 }

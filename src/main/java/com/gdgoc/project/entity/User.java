@@ -21,7 +21,7 @@ public class User {
     @Column(nullable = false, length = 255, unique = true)
     private String email;
 
-    @Column(nullable = false, length = 300)
+    @Column(nullable = true, length = 300)
     private String password;
 
     @Column(nullable = false, length = 50)
@@ -31,7 +31,7 @@ public class User {
     private String major;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "grade", length = 20)
+    @Column(name = "grade", length = 30)
     private Grade grade;
 
     @Column(name = "created_at", nullable = false)
@@ -56,5 +56,10 @@ public class User {
         user.updatedAt = now;
 
         return user;
+    }
+
+    // 소셜 로그인 사용자 생성
+    public static User createSocial(String email, String nickname) {
+        return create(email, null, nickname, null, null);
     }
 }
