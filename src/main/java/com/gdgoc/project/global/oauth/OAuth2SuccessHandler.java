@@ -58,7 +58,7 @@ public class OAuth2SuccessHandler implements AuthenticationSuccessHandler {
             // 일회용 인증 코드 발급
             String code = socialLoginCodeService.issue(userId, codeChallenge);
 
-            // 임시 로컬 테스트 응답
+            // 프론트엔드로 일회용 인증 코드 전달
             response.setHeader("Referrer-Policy", "no-referrer");
             response.sendRedirect(frontendCallbackUrl + "#code=" + code);
         } catch (CustomException e) {

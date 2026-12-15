@@ -3,7 +3,6 @@ package com.gdgoc.project.global.config;
 import com.gdgoc.project.global.jwt.JwtAuthenticationFilter;
 import com.gdgoc.project.global.jwt.JwtTokenProvider;
 import jakarta.servlet.http.HttpServletResponse;
-import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -20,7 +19,6 @@ import org.springframework.beans.factory.annotation.Value;
 import java.util.List;
 import com.gdgoc.project.global.oauth.OAuth2SuccessHandler;
 import com.gdgoc.project.global.oauth.OAuth2FailureHandler;
-import org.springframework.security.oauth2.client.web.HttpSessionOAuth2AuthorizationRequestRepository;
 import com.gdgoc.project.global.oauth.SocialAuthorizationRequestRepository;
 
 @Configuration

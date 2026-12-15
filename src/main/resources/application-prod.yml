@@ -19,3 +19,10 @@ server:
     header:
       forwarded:
         strategy: framework
+
+  servlet:
+    session:
+      cookie:
+        http-only: true
+        secure: true
+        same-site: lax
