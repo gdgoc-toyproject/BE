@@ -22,12 +22,26 @@ public class LoginSessionService {
     // 로그인 세션 생성
     @Transactional
     public String createSession(User user) {
+//        LocalDateTime now = LocalDateTime.now(ZoneOffset.UTC);
+//
+//        LoginSession session = LoginSession.create(user, false, now, now.plusNanos(accessExpiration * 1_000_000L));
+//        LoginSession savedSession = loginSessionRepository.save(session);
+//
+//        return savedSession.getSessionId();
+        return createSession(user, false).getSessionId();
+    }
+
+    // 로그인 유지 여부에 따른 세션 생성
+    @Transactional
+    public LoginSession createSession(User user, boolean rememberMe) {
         LocalDateTime now = LocalDateTime.now(ZoneOffset.UTC);
 
-        LoginSession session = LoginSession.create(user, false, now, now.plusNanos(accessExpiration * 1_000_000L));
-        LoginSession savedSession = loginSessionRepository.save(session);
+        LocalDateTime expiresAt = rememberMe
+                ? now.plusDays(14)
+                : now.plusNanos(accessExpiration * 1_000_000L);
 
-        return savedSession.getSessionId();
+        LoginSession session = LoginSession.create(user, rememberMe, now, expiresAt);
+        return loginSessionRepository.save(session);
     }
 
     // 로그인 세션 유효성 검사

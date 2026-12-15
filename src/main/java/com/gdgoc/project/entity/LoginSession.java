@@ -47,4 +47,16 @@ public class LoginSession {
 
         return session;
     }
+
+    // 로그인 세션 유효성 확인
+    public boolean isActive(LocalDateTime now) {
+        return revokedAt == null && expiresAt.isAfter(now);
+    }
+
+    // 로그인 세션 폐기
+    public void revoke(LocalDateTime now) {
+        if(revokedAt == null) {
+            this.revokedAt = now;
+        }
+    }
 }
