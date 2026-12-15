@@ -62,4 +62,11 @@ public class User {
     public static User createSocial(String email, String nickname) {
         return create(email, null, nickname, null, null);
     }
+
+    // 회원 추가 정보 등록 및 수정
+    public void updateProfile(String major, Grade grade) {
+        this.major = major;
+        this.grade = grade;
+        this.updatedAt = LocalDateTime.now();
+    }
 }
