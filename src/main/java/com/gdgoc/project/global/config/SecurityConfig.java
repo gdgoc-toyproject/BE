@@ -75,21 +75,28 @@ public class SecurityConfig {
 
                 .authorizeHttpRequests(auth -> auth
                                 .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
-                        .requestMatchers(
-                                HttpMethod.POST,
-                                "/api/v1/webhooks/kakao/unlink",
-                                "/api/v1/auth/signup",
-                                "/api/v1/auth/login",
-                                "/api/v1/auth/social/exchange",
-                                "/api/v1/auth/refresh",
-                                "/api/v1/auth/logout",
-                                "/oauth2/authorization/**",
-                                "/login/oauth2/code/**",
-                                "/swagger-ui/**",
-                                "/swagger-ui.html",
-                                "/v3/api-docs/**"
-                        ).permitAll()
-                        .anyRequest().authenticated()
+
+                                .requestMatchers(
+                                        HttpMethod.POST,
+                                        "/api/v1/webhooks/kakao/unlink",
+                                        "/api/v1/auth/signup",
+                                        "/api/v1/auth/login",
+                                        "/api/v1/auth/social/exchange",
+                                        "/api/v1/auth/refresh",
+                                        "/api/v1/auth/logout"
+                                ).permitAll()
+
+                                .requestMatchers(
+                                        HttpMethod.GET,
+                                        "/oauth2/authorization/**",
+                                        "/login/oauth2/code/**",
+                                        "/swagger-ui/**",
+                                        "/swagger-ui.html",
+                                        "/v3/api-docs",
+                                        "/v3/api-docs/**"
+                                ).permitAll()
+
+                                .anyRequest().authenticated()
                         //.anyRequest().permitAll()
                 )
 
