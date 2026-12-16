@@ -1,5 +1,6 @@
 package com.gdgoc.project.global.jwt;
 
+import com.gdgoc.project.service.LoginSessionService;
 import io.jsonwebtoken.JwtException;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -17,7 +18,9 @@ import java.util.List;
 
 @RequiredArgsConstructor
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
+    public static final String SESSION_ID_ATTRIBUTE = "unifit_session_id";
     private final JwtTokenProvider jwtTokenProvider;
+    private final LoginSessionService loginSessionService;
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
@@ -27,24 +30,32 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
             if(token != null && !token.isBlank()) {
                 try {
-                    // JWT 검증 및 사용자 ID 추출
-                    Long userId = jwtTokenProvider.getUserId(token);
+                    // JWT 검증 및 인증 정보 추출
+                    JwtTokenProvider.AccessTokenClaims claims = jwtTokenProvider.parseAccessToken(token);
+
+                    Long userId = claims.userId();
+                    String sessionId = claims.sessionId();
+
+                    // 로그인 세션 유효성 검사
+                    if (!loginSessionService.isActive(sessionId, userId)
+                    ) {
+                        SecurityContextHolder.clearContext();
+                        response.sendError(HttpServletResponse.SC_UNAUTHORIZED);
+                        return;
+                    }
+
+                    // 로그아웃 처리 등에 사용할 세션 ID 저장
+                    request.setAttribute(SESSION_ID_ATTRIBUTE, sessionId);
 
                     // 인증 객체 생성
-                    Authentication authentication = new UsernamePasswordAuthenticationToken(
-                            userId,
-                            null,
-                            List.of()
-                    );
+                    Authentication authentication = new UsernamePasswordAuthenticationToken(userId, null, List.of());
 
-                    // 인증 정보를 담을 공간 생성
+                    // Spring Security 인증 정보 등록
                     SecurityContext context = SecurityContextHolder.createEmptyContext();
 
-                    //인증 정보 저장
                     context.setAuthentication(authentication);
-
-                    // Spring Security에 등록
                     SecurityContextHolder.setContext(context);
+
                 } catch (JwtException | IllegalArgumentException e) {
                     // 인증 실패 처리
                     SecurityContextHolder.clearContext();
@@ -68,6 +79,15 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             return bearerToken.substring(7);
         }
         return null;
+    }
+
+    @Override
+    protected boolean shouldNotFilter(HttpServletRequest request) {
+        String path = request.getRequestURI();
+        String contextPath = request.getContextPath();
+
+        return "POST".equals(request.getMethod()) && (path.equals(contextPath + "/api/v1/auth/refresh") ||
+                path.equals(contextPath + "/api/v1/auth/logout"));
     }
 }
 

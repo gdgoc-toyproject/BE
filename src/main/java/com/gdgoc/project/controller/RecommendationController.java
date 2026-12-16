@@ -41,6 +41,7 @@ public class RecommendationController {
             summary = "AI 강의 추천 요청",
             description = "성향 테스트 및 중요도 응답을 기반으로 맞춤형 강의를 추천합니다."
     )
+    @SecurityRequirement(name = "bearerAuth")
     @PostMapping("/recommendations")
     public ApiResponse<Map<String, Long>> recommend(
             @RequestBody RecommendationRequest request, @AuthenticationPrincipal Long userId

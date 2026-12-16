@@ -2,6 +2,7 @@ package com.gdgoc.project.global.config;
 
 import com.gdgoc.project.global.jwt.JwtAuthenticationFilter;
 import com.gdgoc.project.global.jwt.JwtTokenProvider;
+import com.gdgoc.project.service.LoginSessionService;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
@@ -10,6 +11,10 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.oauth2.client.InMemoryOAuth2AuthorizedClientService;
+import org.springframework.security.oauth2.client.OAuth2AuthorizedClientService;
+import jakarta.servlet.DispatcherType;
+import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.web.cors.CorsConfiguration;
@@ -20,6 +25,7 @@ import java.util.List;
 import com.gdgoc.project.global.oauth.OAuth2SuccessHandler;
 import com.gdgoc.project.global.oauth.OAuth2FailureHandler;
 import com.gdgoc.project.global.oauth.SocialAuthorizationRequestRepository;
+import org.springframework.http.HttpMethod;
 
 @Configuration
 @RequiredArgsConstructor
@@ -39,9 +45,18 @@ public class SecurityConfig {
         return new BCryptPasswordEncoder();
     }
 
+    // OAuth 토큰 관리
+    @Bean
+    public OAuth2AuthorizedClientService auth2AuthorizedClientService(
+            ClientRegistrationRepository clientRegistrationRepository
+    ) {
+        return new InMemoryOAuth2AuthorizedClientService(clientRegistrationRepository);
+    }
+
     // Spring Security 설정
     @Bean
-    public SecurityFilterChain filterChain(HttpSecurity http)
+    public SecurityFilterChain filterChain(HttpSecurity http, LoginSessionService loginSessionService,
+                                           OAuth2AuthorizedClientService auth2AuthorizedClientService)
             throws Exception {
 
         http
@@ -59,10 +74,15 @@ public class SecurityConfig {
                 .httpBasic(basic -> basic.disable())
 
                 .authorizeHttpRequests(auth -> auth
+                                .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                         .requestMatchers(
+                                HttpMethod.POST,
+                                "/api/v1/webhooks/kakao/unlink",
                                 "/api/v1/auth/signup",
                                 "/api/v1/auth/login",
                                 "/api/v1/auth/social/exchange",
+                                "/api/v1/auth/refresh",
+                                "/api/v1/auth/logout",
                                 "/oauth2/authorization/**",
                                 "/login/oauth2/code/**",
                                 "/swagger-ui/**",
@@ -75,12 +95,13 @@ public class SecurityConfig {
 
                 // 소셜 로그인 설정
                 .oauth2Login(oauth2 -> oauth2
-                    .authorizationEndpoint(endpoint -> endpoint
+                        .authorizedClientService(auth2AuthorizedClientService)
+                        .authorizationEndpoint(endpoint -> endpoint
                         .authorizationRequestRepository(socialAuthorizationRequestRepository))
                         .successHandler(oAuth2SuccessHandler)
                         .failureHandler(oAuth2FailureHandler));
         http.addFilterBefore(
-                new JwtAuthenticationFilter(jwtTokenProvider),
+                new JwtAuthenticationFilter(jwtTokenProvider, loginSessionService),
                 UsernamePasswordAuthenticationFilter.class
         );
 

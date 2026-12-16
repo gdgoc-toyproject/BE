@@ -26,3 +26,7 @@ server:
         http-only: true
         secure: true
         same-site: lax
+
+auth:
+  refresh-cookie-secure: true
+  cookie-allowed-origins: https://fe-nine-rust.vercel.app
