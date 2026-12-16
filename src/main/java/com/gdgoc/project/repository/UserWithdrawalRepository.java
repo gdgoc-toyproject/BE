@@ -14,18 +14,9 @@ public class UserWithdrawalRepository {
 
     @Transactional(propagation = Propagation.MANDATORY)
     public boolean deleteAccount(Long userId) {
-        // 1. 사용자 잠금 및 존재 여부 확인
-        boolean userExists = !entityManager.createNativeQuery("""
-                 SELECT user_id
-                 FROM users
-                 WHERE user_id = :userId
-                 FOR UPDATE
-                """)
-                .setParameter("userId", userId)
-                .getResultList()
-                .isEmpty();
 
-        if(!userExists) {
+        // 1. 사용자 잠금 및 존재 여부 확인
+        if(!lockUser(userId)) {
             return false;
         }
 
@@ -120,5 +111,19 @@ public class UserWithdrawalRepository {
         return entityManager.createNativeQuery(sql)
                 .setParameter("userId", userId)
                 .executeUpdate();
+    }
+
+    // 사용자 잠금 및 존재 여부 확인
+    @Transactional(propagation = Propagation.MANDATORY)
+    public boolean lockUser(Long userId) {
+        return !entityManager.createNativeQuery("""
+            SELECT user_id
+            FROM users
+            WHERE user_id = :userId
+            FOR UPDATE
+            """)
+                .setParameter("userId", userId)
+                .getResultList()
+                .isEmpty();
     }
 }

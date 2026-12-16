@@ -65,3 +65,7 @@ jwt:
 
 server:
     port: ${PORT:8080}
+
+kakao:
+  admin-key: ${KAKAO_ADMIN_KEY:}
+
