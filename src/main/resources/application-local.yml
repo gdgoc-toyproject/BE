@@ -13,3 +13,7 @@ cors:
 
 oauth:
   frontend-callback-url: http://localhost:5173/oauth/callback
+
+auth:
+  refresh-cookie-secure: false
+  cookie-allowed-origins: http://localhost:5173,http://localhost:8080

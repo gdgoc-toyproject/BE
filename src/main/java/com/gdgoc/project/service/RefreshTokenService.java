@@ -32,7 +32,7 @@ public class RefreshTokenService {
     private final SecureRandom secureRandom = new SecureRandom();
 
     // 재발급 응답
-    public record TokenPair(String accessToken, String refreshToken) {
+    public record TokenPair(String accessToken, String refreshToken, LocalDateTime expiresAt) {
         @Override
         public String toString() {
             return "TokenPair[REDACTED]";
@@ -117,7 +117,7 @@ public class RefreshTokenService {
         );
 
         // 12. 발급 결과 반환
-        return Optional.of(new TokenPair(newAccessToken, newRefreshToken));
+        return Optional.of(new TokenPair(newAccessToken, newRefreshToken, session.getExpiresAt()));
     }
 
     // refresh token 생성 및 db 저장

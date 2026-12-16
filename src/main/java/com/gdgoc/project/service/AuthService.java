@@ -2,6 +2,7 @@ package com.gdgoc.project.service;
 
 import com.gdgoc.project.dto.auth.SignupRequest;
 import com.gdgoc.project.dto.auth.SignupResponse;
+import com.gdgoc.project.entity.LoginSession;
 import com.gdgoc.project.entity.User;
 import com.gdgoc.project.global.exception.CustomException;
 import com.gdgoc.project.global.exception.ErrorCode;
@@ -26,6 +27,14 @@ public class AuthService {
     private final JwtTokenProvider jwtTokenProvider;
     private final SocialLoginCodeService socialLoginCodeService;
     private final LoginSessionService loginSessionService;
+    private final RefreshTokenService refreshTokenService;
+
+    public record LoginResult(LoginResponse response, String refreshToken) {
+        @Override
+        public String toString() {
+            return "LoginResult[REDACTED]";
+        }
+    }
 
     // 회원가입
     @Transactional
@@ -84,7 +93,7 @@ public class AuthService {
 
     // 로그인
     @Transactional
-    public LoginResponse login(LoginRequest request) {
+    public LoginResult login(LoginRequest request) {
         // 입력값 검증
         if(request == null || request.email() == null || request.email().isBlank() || request.password() == null || request.password().isBlank() ||
         request.password().getBytes(StandardCharsets.UTF_8).length > 72) {
@@ -102,24 +111,25 @@ public class AuthService {
             throw new CustomException(ErrorCode.LOGIN_FAILED);
         }
 
-        // 로그인 세션 생성
-        String sessionId = loginSessionService.createSession(user);
-
-        // JWT 토큰 생성
-        String accessToken = jwtTokenProvider.generateAccessToken(user.getUserId(), sessionId);
-
-        // 로그인 응답 반환
-        return new LoginResponse(
-                user.getUserId(),
-                user.getEmail(),
-                user.getNickname(),
-                accessToken
-        );
+//        // 로그인 세션 생성
+//        String sessionId = loginSessionService.createSession(user);
+//
+//        // JWT 토큰 생성
+//        String accessToken = jwtTokenProvider.generateAccessToken(user.getUserId(), sessionId);
+//
+//        // 로그인 응답 반환
+//        return new LoginResponse(
+//                user.getUserId(),
+//                user.getEmail(),
+//                user.getNickname(),
+//                accessToken
+//        );
+        return createLoginResult(user, request.rememberMe());
     }
 
     // 소셜 로그인 인증 코드 교환
     @Transactional
-    public LoginResponse exchangeSocialCode(SocialLoginExchangeRequest request) {
+    public LoginResult exchangeSocialCode(SocialLoginExchangeRequest request) {
         // 입력값 검증
         if(request == null || request.code() == null || request.code().isBlank() || request.code().length() != 43 || request.codeVerifier() == null || request.codeVerifier().isBlank()) {
             throw new CustomException(ErrorCode.INVALID_SOCIAL_LOGIN_CODE);
@@ -132,13 +142,34 @@ public class AuthService {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new CustomException(ErrorCode.SOCIAL_LOGIN_FAILED));
 
-        // 로그인 세션 생성
-        String sessionId = loginSessionService.createSession(user);
+//        // 로그인 세션 생성
+//        String sessionId = loginSessionService.createSession(user);
+//
+//        // UNI:FIT 자체 JWT 발급
+//        String accessToken = jwtTokenProvider.generateAccessToken(userId, sessionId);
+//
+//        // 로그인 응답 반환
+//        return new LoginResponse(user.getUserId(), user.getEmail(), user.getNickname(), accessToken);
+          return createLoginResult(user, request.rememberMe());
+    }
 
-        // UNI:FIT 자체 JWT 발급
-        String accessToken = jwtTokenProvider.generateAccessToken(userId, sessionId);
+    // 로그인 세션 및 토큰 발급
+    private LoginResult createLoginResult(User user, boolean rememberMe) {
+        // 로그인 유지 여부에 따른 세션 생성
+        LoginSession session = loginSessionService.createSession(user, rememberMe);
 
-        // 로그인 응답 반환
-        return new LoginResponse(user.getUserId(), user.getEmail(), user.getNickname(), accessToken);
+        // access token 발급
+        String accessToken = jwtTokenProvider.generateAccessToken(user.getUserId(), session.getSessionId());
+
+        // 로그인 유지 선택 시 refresh token 발급
+        String refreshToken = null;
+
+        if(rememberMe) {
+            refreshToken = refreshTokenService.issueInitial(session);
+        }
+
+        // 기존 로그인 응답 생성
+        LoginResponse response = new LoginResponse(user.getUserId(), user.getEmail(), user.getNickname(), accessToken);
+        return new LoginResult(response, refreshToken);
     }
 }
