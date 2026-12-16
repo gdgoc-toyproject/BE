@@ -68,8 +68,15 @@ public class AuthController {
     )
     @PostMapping("/login")
     public ResponseEntity<ApiResponse<LoginResponse>> login(
-            @RequestBody LoginRequest request
-    ) {
+            @RequestBody LoginRequest request, @RequestHeader(name = HttpHeaders.ORIGIN, required = false) String origin)
+    {
+        // 요청 출처 검증
+        if(!isTrustedOrigin(origin)) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .cacheControl(CacheControl.noStore())
+                    .build();
+        }
+
         AuthService.LoginResult result = authService.login(request);
 
         return buildLoginResponse(result);
@@ -93,8 +100,15 @@ public class AuthController {
     @PostMapping("/social/exchange")
     public ResponseEntity<ApiResponse<LoginResponse>>
     exchangeSocialCode(
-            @RequestBody SocialLoginExchangeRequest request
+            @RequestBody SocialLoginExchangeRequest request, @RequestHeader(name = HttpHeaders.ORIGIN, required = false) String origin
     ) {
+        // 요청 출처 검증
+        if(!isTrustedOrigin(origin)) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .cacheControl(CacheControl.noStore())
+                    .build();
+        }
+
         AuthService.LoginResult result = authService.exchangeSocialCode(request);
         return buildLoginResponse(result);
     }
