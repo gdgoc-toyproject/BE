@@ -20,4 +20,15 @@ public interface SocialAccountRepository extends JpaRepository<SocialAccount, Lo
         AND UPPER(provider) = 'KAKAO'
         """, nativeQuery = true)
     List<String> findKakaoProviderIds(@Param("userId") Long userId);
+
+    // 사용자의 구글 회원번호 조회
+    @Query(value = """
+        SELECT provider_id
+        FROM social_accounts
+        WHERE user_id = :userId
+        AND UPPER(provider) = 'GOOGLE'
+        """, nativeQuery = true)
+    List<String> findGoogleProviderIds(
+            @Param("userId") Long userId
+    );
 }

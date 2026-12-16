@@ -52,7 +52,16 @@ public class UserWithdrawalController {
         }
 
         // 회원 및 관련 데이터 삭제
-        boolean deleted = userWithdrawalService.withdraw(userId);
+        boolean deleted;
+
+        try {
+            deleted = userWithdrawalService.withdraw(userId);
+        } catch (UserWithdrawalService.GoogleReauthenticationRequiredException e
+        ) {
+            return ResponseEntity.status(HttpStatus.CONFLICT)
+                    .cacheControl(CacheControl.noStore())
+                    .build();
+        }
 
         if(!deleted) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
