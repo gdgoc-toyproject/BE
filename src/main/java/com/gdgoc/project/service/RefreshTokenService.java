@@ -148,4 +148,54 @@ public class RefreshTokenService {
             throw new IllegalStateException("SHA-256 알고리즘을 사용할 수 없습니다.", e);
         }
     }
+
+    // refresh token을 이용한 로그인 세션 폐기
+    @Transactional
+    public void revokeByRefreshToken(String rawToken) {
+
+        // refresh token 형식 검증
+        if(rawToken == null || !rawToken.matches("[A-Za-z0-9_-]{43}")) {
+            return;
+        }
+
+        // refresh token 해싱
+        String tokenHash = hashToken(rawToken);
+
+        // 연결된 로그인 세션 ID 조회
+        String sessionId = refreshTokenRepository
+                .findSessionIdByTokenHash(tokenHash)
+                .orElse(null);
+
+        if(sessionId == null) {
+            return;
+        }
+
+        // 로그인 세션 잠금 및 조회
+        LoginSession session = loginSessionRepository
+                .findBySessionIdForUpdate(sessionId)
+                .orElse(null);
+
+        if(session == null) {
+            return;
+        }
+
+        // refresh token 잠금 및 조회
+        RefreshToken refreshToken = refreshTokenRepository
+                .findByTokenHashForUpdate(tokenHash)
+                .orElse(null);
+
+        if(refreshToken == null) {
+            return;
+        }
+
+        LocalDateTime now = LocalDateTime.now(ZoneOffset.UTC);
+
+        // 세션 및 토큰 유효성 확인
+        if(!session.isRememberMe() || !session.isActive(now) || refreshToken.isExpired(now)) {
+            return;
+        }
+
+        // 로그인 세션 폐기
+        session.revoke(now);
+    }
 }

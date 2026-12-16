@@ -3,9 +3,11 @@ package com.gdgoc.project.controller;
 import com.gdgoc.project.dto.auth.*;
 import com.gdgoc.project.global.ApiResponse;
 import com.gdgoc.project.global.jwt.JwtAuthenticationFilter;
+import com.gdgoc.project.global.jwt.JwtTokenProvider;
 import com.gdgoc.project.service.AuthService;
 import com.gdgoc.project.service.LoginSessionService;
 import com.gdgoc.project.service.RefreshTokenService;
+import io.jsonwebtoken.JwtException;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -31,6 +33,7 @@ public class AuthController {
     private final LoginSessionService loginSessionService;
     private static final String REFRESH_COOKIE_NAME = "refreshToken";
     private final RefreshTokenService refreshTokenService;
+    private final JwtTokenProvider jwtTokenProvider;
 
     @Value("${auth.refresh-cookie-secure:true}")
     private boolean refreshCookieSecure;
@@ -97,14 +100,59 @@ public class AuthController {
     }
 
     // 로그아웃
-    @Operation(summary = "로그아웃", description = "현재 로그인 세션을 폐기합니다.")
+//    @Operation(summary = "로그아웃", description = "현재 로그인 세션을 폐기합니다.")
+//    @PostMapping("/logout")
+//    public ResponseEntity<ApiResponse<Void>> logout(@AuthenticationPrincipal Long userId, @RequestAttribute(JwtAuthenticationFilter.SESSION_ID_ATTRIBUTE) String sessionId) {
+//        loginSessionService.revokeSession(sessionId, userId);
+//
+//        return ResponseEntity.ok()
+//                .cacheControl(CacheControl.noStore())
+//                .body(ApiResponse.success(null));
+//    }
+    @SecurityRequirement(name = "bearerAuth")
+    @Operation(
+            summary = "로그아웃",
+            description = "로그인 세션을 폐기하고 Refresh Token 쿠키를 삭제합니다. Access Token이 만료된 경우에도 Refresh Token으로 로그아웃할 수 있습니다."
+    )
     @PostMapping("/logout")
-    public ResponseEntity<ApiResponse<Void>> logout(@AuthenticationPrincipal Long userId, @RequestAttribute(JwtAuthenticationFilter.SESSION_ID_ATTRIBUTE) String sessionId) {
-        loginSessionService.revokeSession(sessionId, userId);
+    public ResponseEntity<ApiResponse<Void>> logout(@RequestHeader(name = HttpHeaders.AUTHORIZATION, required = false) String authorization, @CookieValue(name = REFRESH_COOKIE_NAME, required = false) String refreshToken, @RequestHeader(name = HttpHeaders.ORIGIN, required = false) String origin) {
+        // 요청 출처 검증
+        if(!isTrustedOrigin(origin)) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .cacheControl(CacheControl.noStore())
+                    .build();
+        }
+
+        // access token을 통한 세션 폐기
+        revokeByAccessToken(authorization);
+
+        // refresh token을 통한 세션 폐기
+        refreshTokenService.revokeByRefreshToken(refreshToken);
+
+        // refresh token 쿠키 삭제
+        ResponseCookie cookie = createRefreshCookie(null);
 
         return ResponseEntity.ok()
                 .cacheControl(CacheControl.noStore())
+                .header(HttpHeaders.SET_COOKIE, cookie.toString())
                 .body(ApiResponse.success(null));
+    }
+
+    // access token을 이용한 로그인 세션 폐기
+    private void revokeByAccessToken(String authorization) {
+        if(authorization == null || !authorization.startsWith("Bearer ")) {
+            return;
+        }
+        String accessToken = authorization.substring(7);
+        JwtTokenProvider.AccessTokenClaims claims;
+        try {
+            claims = jwtTokenProvider.parseAccessToken(accessToken);
+        } catch (JwtException | IllegalArgumentException e) {
+            // 만료되거나 유효하지 않은 access token은 건너뜀
+            return;
+        }
+
+        loginSessionService.revokeSession(claims.sessionId(), claims.userId());
     }
 
     // 로그인 응답 및 refresh token 쿠키 설정
