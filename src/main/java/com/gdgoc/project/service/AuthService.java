@@ -124,7 +124,7 @@ public class AuthService {
 //                user.getNickname(),
 //                accessToken
 //        );
-        return createLoginResult(user, request.rememberMe());
+        return createLoginResult(user, Boolean.TRUE.equals(request.rememberMe()));
     }
 
     // 소셜 로그인 인증 코드 교환
@@ -150,7 +150,7 @@ public class AuthService {
 //
 //        // 로그인 응답 반환
 //        return new LoginResponse(user.getUserId(), user.getEmail(), user.getNickname(), accessToken);
-          return createLoginResult(user, request.rememberMe());
+          return createLoginResult(user, Boolean.TRUE.equals(request.rememberMe()));
     }
 
     // 로그인 세션 및 토큰 발급

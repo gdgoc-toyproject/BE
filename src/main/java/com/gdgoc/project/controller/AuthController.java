@@ -208,7 +208,7 @@ public class AuthController {
         return ResponseCookie.from(REFRESH_COOKIE_NAME, hasToken ? refreshToken : "")
                 .httpOnly(true)
                 .secure(refreshCookieSecure)
-                .sameSite("Lax")
+                .sameSite("None")
                 .path("/api/v1/auth")
                 .maxAge(!hasToken || maxAge.isNegative()
                                     ? Duration.ZERO
