@@ -71,4 +71,3 @@ kakao:
   app-id: ${KAKAO_APP_ID:}
   webhook-admin-key: ${KAKAO_WEBHOOK_ADMIN_KEY:}
   unlink-worker-enabled: ${KAKAO_UNLINK_WORKER_ENABLED:false}
-

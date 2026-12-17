@@ -29,4 +29,4 @@ server:
 
 auth:
   refresh-cookie-secure: true
-  cookie-allowed-origins: https://fe-nine-rust.vercel.app
+  cookie-allowed-origins: ${AUTH_COOKIE_ALLOWED_ORIGINS}
