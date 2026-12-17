@@ -3,5 +3,5 @@ package com.gdgoc.project.dto.auth;
 public record SocialLoginExchangeRequest (
         String code,
         String codeVerifier,
-        boolean rememberMe
+        Boolean rememberMe
 ) {}
