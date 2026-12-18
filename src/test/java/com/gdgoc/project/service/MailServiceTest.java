@@ -1,32 +1,52 @@
-package com.gdgoc.project.service;
-
+import com.gdgoc.project.service.MailService;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.context.ActiveProfiles;
+import org.mockito.ArgumentCaptor;
+import org.springframework.mail.SimpleMailMessage;
+import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.test.util.ReflectionTestUtils;
 
-@SpringBootTest
-@ActiveProfiles("local")
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
 
 class MailServiceTest {
 
-    @Autowired
-    private MailService mailService;
-
     @Test
-    @EnabledIfEnvironmentVariable(named = "MAIL_TEST_TO", matches = ".+")
-    void sentTestMail() {
-        mailService.sendMail(
-                System.getenv("MATL_TEST_TO"),
-                "[UNI:FIT] 이메일 발송 테스트",
-                """
-                안녕하세요, UNI:FIT입니다.
+    void sendsMailWithCorrectContent() {
 
-                이메일 인증번호는 [123456]입니다.
+        JavaMailSender mailSender =
+                mock(JavaMailSender.class);
 
-                인증번호는 발급 후 5분간 유효합니다.
-                """
+        MailService mailService = new MailService(mailSender);
+
+        ReflectionTestUtils.setField(
+                mailService,
+                "senderEmail",
+                "sender@example.invalid"
         );
+
+        mailService.sendMail(
+                "recipient@example.invalid",
+                "이메일 인증 테스트",
+                "테스트 내용"
+        );
+
+        ArgumentCaptor<SimpleMailMessage> captor =
+                ArgumentCaptor.forClass(SimpleMailMessage.class);
+
+        verify(mailSender).send(captor.capture());
+
+        SimpleMailMessage sent = captor.getValue();
+
+        assertEquals(
+                "sender@example.invalid", sent.getFrom()
+        );
+
+        assertArrayEquals(
+                new String[]{"recipient@example.invalid"},
+                sent.getTo()
+        );
+
+        assertEquals("이메일 인증 테스트", sent.getSubject());
+        assertEquals("테스트 내용", sent.getText());
     }
 }
