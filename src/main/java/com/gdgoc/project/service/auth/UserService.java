@@ -1,4 +1,4 @@
-package com.gdgoc.project.service;
+package com.gdgoc.project.service.auth;
 
 import com.gdgoc.project.dto.UserInfoResponse;
 import com.gdgoc.project.dto.user.UpdateProfileRequest;

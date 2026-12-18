@@ -1,5 +1,5 @@
 
-package com.gdgoc.project.service;
+package com.gdgoc.project.service.socialLogin;
 
 import com.gdgoc.project.repository.UserWithdrawalRepository;
 import lombok.RequiredArgsConstructor;

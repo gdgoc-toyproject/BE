@@ -1,4 +1,4 @@
-package com.gdgoc.project.service;
+package com.gdgoc.project.service.auth;
 
 import com.gdgoc.project.dto.auth.SignupRequest;
 import com.gdgoc.project.dto.auth.SignupResponse;
@@ -8,6 +8,7 @@ import com.gdgoc.project.global.exception.CustomException;
 import com.gdgoc.project.global.exception.ErrorCode;
 import com.gdgoc.project.global.jwt.JwtTokenProvider;
 import com.gdgoc.project.repository.UserRepository;
+import com.gdgoc.project.service.socialLogin.SocialLoginCodeService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

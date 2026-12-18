@@ -3,13 +3,12 @@ package com.gdgoc.project.controller;
 import com.gdgoc.project.dto.UserInfoResponse;
 import com.gdgoc.project.dto.user.UpdateProfileRequest;
 import com.gdgoc.project.global.ApiResponse;
-import com.gdgoc.project.service.UserService;
+import com.gdgoc.project.service.auth.UserService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import lombok.Value;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 

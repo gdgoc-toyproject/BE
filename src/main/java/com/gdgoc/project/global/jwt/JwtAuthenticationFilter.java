@@ -1,6 +1,6 @@
 package com.gdgoc.project.global.jwt;
 
-import com.gdgoc.project.service.LoginSessionService;
+import com.gdgoc.project.service.auth.LoginSessionService;
 import io.jsonwebtoken.JwtException;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;

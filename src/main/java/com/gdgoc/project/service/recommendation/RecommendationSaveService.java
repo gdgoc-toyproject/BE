@@ -1,4 +1,4 @@
-package com.gdgoc.project.service;
+package com.gdgoc.project.service.recommendation;
 
 import com.gdgoc.project.dto.ai.AiRecommendationResponse;
 import com.gdgoc.project.entity.*;

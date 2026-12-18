@@ -1,4 +1,4 @@
-package com.gdgoc.project.service;
+package com.gdgoc.project.service.course;
 
 import com.gdgoc.project.dto.CourseDetailResponse;
 import com.gdgoc.project.dto.CourseListResponse;
@@ -22,7 +22,6 @@ import com.gdgoc.project.dto.CourseAnalysisResponse;
 import com.gdgoc.project.entity.CourseSection;
 import com.gdgoc.project.entity.Professor;
 import com.gdgoc.project.repository.CourseAnalysisRepository;
-import javax.print.attribute.standard.PageRanges;
 import org.springframework.data.domain.Pageable;
 import java.math.BigDecimal;
 import java.math.RoundingMode;

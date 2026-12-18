@@ -1,13 +1,11 @@
 package com.gdgoc.project.controller;
 
 import com.gdgoc.project.dto.CourseReviewListResponse;
-import com.gdgoc.project.dto.CourseReviewResponse;
 import com.gdgoc.project.global.ApiResponse;
-import com.gdgoc.project.service.CourseReviewService;
+import com.gdgoc.project.service.course.CourseReviewService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import jakarta.annotation.PreDestroy;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 

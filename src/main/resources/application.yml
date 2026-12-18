@@ -1,73 +1,93 @@
 spring:
-    application:
-        name: project
+  application:
+    name: project
 
-    datasource:
-        username: ${DB_USERNAME}
-        password: ${DB_PASSWORD}
-        driver-class-name: com.mysql.cj.jdbc.Driver
+  datasource:
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    driver-class-name: com.mysql.cj.jdbc.Driver
 
-    jpa:
-        hibernate:
-          ddl-auto: validate
+  jpa:
+    hibernate:
+      ddl-auto: validate
 
-    security:
-      oauth2:
-        client:
-          registration:
-            google:
-              client-id: ${GOOGLE_CLIENT_ID}
-              client-secret: ${GOOGLE_CLIENT_SECRET}
-              scope:
-                - openid
-                - profile
-                - email
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: ${MAIL_USERNAME}
+    password: ${MAIL_PASSWORD}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+            required: true
+          ssl:
+            checkserveridentity: true
+          connectiontimeout: 5000
+          timeout: 5000
+          writetimeout: 5000
 
-            kakao:
-              client-id: ${KAKAO_CLIENT_ID}
-              client-secret: ${KAKAO_CLIENT_SECRET}
-              client-authentication-method: client_secret_post
-              authorization-grant-type: authorization_code
-              redirect-uri: "{baseUrl}/login/oauth2/code/kakao"
-              client-name: Kakao
-              scope:
-                - profile_nickname
-                - account_email
+  security:
+    oauth2:
+      client:
+        registration:
+          google:
+            client-id: ${GOOGLE_CLIENT_ID}
+            client-secret: ${GOOGLE_CLIENT_SECRET}
+            scope:
+              - openid
+              - profile
+              - email
 
-          provider:
-            kakao:
-              authorization-uri: https://kauth.kakao.com/oauth/authorize
-              token-uri: https://kauth.kakao.com/oauth/token
-              user-info-uri: https://kapi.kakao.com/v2/user/me
-              user-name-attribute: id
+          kakao:
+            client-id: ${KAKAO_CLIENT_ID}
+            client-secret: ${KAKAO_CLIENT_SECRET}
+            client-authentication-method: client_secret_post
+            authorization-grant-type: authorization_code
+            redirect-uri: "{baseUrl}/login/oauth2/code/kakao"
+            client-name: Kakao
+            scope:
+              - profile_nickname
+              - account_email
 
+        provider:
+          kakao:
+            authorization-uri: https://kauth.kakao.com/oauth/authorize
+            token-uri: https://kauth.kakao.com/oauth/token
+            user-info-uri: https://kapi.kakao.com/v2/user/me
+            user-name-attribute: id
 
 springdoc:
-    swagger-ui:
-      path: /swagger-ui.html
-      tags-sorter: alpha
-      operations-sorter: method
-    api-docs:
-      path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    tags-sorter: alpha
+    operations-sorter: method
+  api-docs:
+    path: /v3/api-docs
 
 ai:
-    review:
-      base-url: ${AI_REVIEW_BASE_URL:https://ai-o4vw.onrender.com}
-      analyze-path: /api/v1/reviews/analyze
+  review:
+    base-url: ${AI_REVIEW_BASE_URL:https://ai-o4vw.onrender.com}
+    analyze-path: /api/v1/reviews/analyze
 
-    recommendation:
-      base-url: ${AI_RECOMMENDATION_BASE_URL:https://gdgoc-recommendation-api.onrender.com}
-      recommend-path: /api/v1/recommend
+  recommendation:
+    base-url: ${AI_RECOMMENDATION_BASE_URL:https://gdgoc-recommendation-api.onrender.com}
+    recommend-path: /api/v1/recommend
 
 jwt:
   secret: ${JWT_SECRET}
   access-expiration: 3600000
 
 server:
-    port: ${PORT:8080}
+  port: ${PORT:8080}
 
 kakao:
   admin-key: ${KAKAO_ADMIN_KEY:}
   app-id: ${KAKAO_APP_ID:}
   webhook-admin-key: ${KAKAO_WEBHOOK_ADMIN_KEY:}
   unlink-worker-enabled: ${KAKAO_UNLINK_WORKER_ENABLED:false}
+
+auth:
+  email-verification-secret: ${EMAIL_VERIFICATION_SECRET}

@@ -2,7 +2,7 @@ package com.gdgoc.project.controller;
 
 import com.gdgoc.project.dto.ai.AiAnalysisResponse;
 import com.gdgoc.project.global.ApiResponse;
-import com.gdgoc.project.service.CourseAnalysisService;
+import com.gdgoc.project.service.course.CourseAnalysisService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;

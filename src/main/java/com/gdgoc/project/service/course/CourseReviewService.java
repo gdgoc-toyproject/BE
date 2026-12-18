@@ -1,5 +1,5 @@
 
-package com.gdgoc.project.service;
+package com.gdgoc.project.service.course;
 
 import com.gdgoc.project.dto.CourseReviewResponse;
 import com.gdgoc.project.dto.CourseReviewListResponse;

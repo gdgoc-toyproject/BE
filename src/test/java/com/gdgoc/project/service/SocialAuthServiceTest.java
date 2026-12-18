@@ -6,6 +6,7 @@ import com.gdgoc.project.entity.User;
 import com.gdgoc.project.global.exception.CustomException;
 import com.gdgoc.project.repository.SocialAccountRepository;
 import com.gdgoc.project.repository.UserRepository;
+import com.gdgoc.project.service.socialLogin.SocialAuthService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;

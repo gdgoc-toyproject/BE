@@ -1,4 +1,4 @@
-package com.gdgoc.project.service;
+package com.gdgoc.project.service.recommendation;
 
 import com.gdgoc.project.client.AiRecommendationClient;
 import com.gdgoc.project.dto.RecommendationHistoryResponse;
@@ -12,6 +12,7 @@ import com.gdgoc.project.global.exception.CustomException;
 import com.gdgoc.project.global.exception.ErrorCode;
 import com.gdgoc.project.repository.RecommendationItemRepository;
 import com.gdgoc.project.repository.RecommendationRepository;
+import com.gdgoc.project.service.course.CourseAnalysisService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

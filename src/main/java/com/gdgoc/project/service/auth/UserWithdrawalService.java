@@ -1,8 +1,7 @@
-package com.gdgoc.project.service;
+package com.gdgoc.project.service.auth;
 
 import com.gdgoc.project.client.GoogleRevokeClient;
 import com.gdgoc.project.client.KakaoUnlinkClient;
-import com.gdgoc.project.entity.SocialAccount;
 import com.gdgoc.project.repository.SocialAccountRepository;
 import com.gdgoc.project.repository.UserWithdrawalRepository;
 import lombok.RequiredArgsConstructor;

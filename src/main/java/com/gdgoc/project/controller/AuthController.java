@@ -2,11 +2,10 @@ package com.gdgoc.project.controller;
 
 import com.gdgoc.project.dto.auth.*;
 import com.gdgoc.project.global.ApiResponse;
-import com.gdgoc.project.global.jwt.JwtAuthenticationFilter;
 import com.gdgoc.project.global.jwt.JwtTokenProvider;
-import com.gdgoc.project.service.AuthService;
-import com.gdgoc.project.service.LoginSessionService;
-import com.gdgoc.project.service.RefreshTokenService;
+import com.gdgoc.project.service.auth.AuthService;
+import com.gdgoc.project.service.auth.LoginSessionService;
+import com.gdgoc.project.service.auth.RefreshTokenService;
 import io.jsonwebtoken.JwtException;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
@@ -14,7 +13,6 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.*;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.Duration;
