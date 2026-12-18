@@ -35,16 +35,22 @@ public class EmailVerificationService {
     private final EmailVerificationCrypto crypto;
     private final MailService mailService;
     private final PlatformTransactionManager transactionManager;
+    private final EmailVerificationRateLimitService rateLimitService;
 
     // 이메일 인증번호 발급 및 발송
     @Transactional(propagation = Propagation.NOT_SUPPORTED)
-    public void sendCode(EmailSendRequest request) {
+    public void sendCode(EmailSendRequest request, String clientIp) {
         if(request == null || request.purpose() == null) {
             throw new CustomException(ErrorCode.INVALID_INPUT);
         }
 
         String email = normalizeEmail(request.email());
         EmailVerificationPurpose purpose = request.purpose();
+
+        // 이메일 인증번호 발송 요청 제한
+        if(!rateLimitService.allowSend(email, clientIp)) {
+            throw new CustomException(ErrorCode.EMAIL_VERIFICATION_RATE_LIMIT_EXCEEDED);
+        }
 
         TransactionTemplate transaction = new TransactionTemplate(transactionManager);
 
@@ -105,7 +111,7 @@ public class EmailVerificationService {
 
     // 이메일 인증번호 검증
     @Transactional(propagation = Propagation.NOT_SUPPORTED)
-    public EmailVerifyResponse verifyCode(EmailVerifyRequest request) {
+    public EmailVerifyResponse verifyCode(EmailVerifyRequest request, String clientIp) {
         if(request == null || request.purpose() == null) {
             throw new CustomException(ErrorCode.INVALID_INPUT);
         }
@@ -113,7 +119,14 @@ public class EmailVerificationService {
         String email = normalizeEmail(request.email());
         EmailVerificationPurpose purpose = request.purpose();
 
-        if(request.code() == null || !request.code().matches("[0-9]{6}")) {
+        // 이메일 비밀번호 검증 요청 제한
+        if(!rateLimitService.allowVerify(email, clientIp)) {
+            throw new CustomException(ErrorCode.EMAIL_VERIFICATION_RATE_LIMIT_EXCEEDED);
+        }
+
+        // 인증번호 형식 검증
+        if(request.code() == null
+            || !request.code().matches("[0-9]{6}")) {
             throw new CustomException(ErrorCode.INVALID_EMAIL_VERIFICATION_CODE);
         }
 

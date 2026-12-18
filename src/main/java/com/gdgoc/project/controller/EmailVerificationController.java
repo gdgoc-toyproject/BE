@@ -7,6 +7,7 @@ import com.gdgoc.project.global.ApiResponse;
 import com.gdgoc.project.service.EmailVerificationService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.CacheControl;
 import org.springframework.http.ResponseEntity;
@@ -28,8 +29,8 @@ public class EmailVerificationController {
     // 이메일 인증번호 발송
     @Operation(summary = "이메일 인증번호 발송")
     @PostMapping("/send")
-    public ResponseEntity<ApiResponse<Map<String, String>>> sendCode(@RequestBody EmailSendRequest request) {
-        emailVerificationService.sendCode(request);
+    public ResponseEntity<ApiResponse<Map<String, String>>> sendCode(@RequestBody EmailSendRequest request, HttpServletRequest servletRequest) {
+        emailVerificationService.sendCode(request, servletRequest.getRemoteAddr());
 
         return ResponseEntity.ok()
                 .cacheControl(CacheControl.noStore())
@@ -39,8 +40,8 @@ public class EmailVerificationController {
     // 이메일 인증번호 검증
     @Operation(summary = "이메일 인증번호 검증")
     @PostMapping("/verify")
-    public ResponseEntity<ApiResponse<EmailVerifyResponse>> verifyCode(@RequestBody EmailVerifyRequest request) {
-        EmailVerifyResponse response = emailVerificationService.verifyCode(request);
+    public ResponseEntity<ApiResponse<EmailVerifyResponse>> verifyCode(@RequestBody EmailVerifyRequest request, HttpServletRequest servletRequest) {
+        EmailVerifyResponse response = emailVerificationService.verifyCode(request, servletRequest.getRemoteAddr());
 
         return ResponseEntity.ok()
                 .cacheControl(CacheControl.noStore())

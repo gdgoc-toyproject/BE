@@ -98,4 +98,17 @@ public class EmailVerificationCrypto {
             throw new IllegalStateException("인증 토큰 해시 생성 실패", e);
         }
     }
+
+    // 요청 횟수 제한용 식별자 HMAC 생성
+    public String hashRateLimitKey(String score, String value) {
+        try {
+            Mac mac = Mac.getInstance("HmacSHA256");
+            mac.init(new SecretKeySpec(secretKey, "HmacSHA256"));
+            String data = "rate-limit\n" + score + "\n" + value;
+
+            return HexFormat.of().formatHex(mac.doFinal(data.getBytes(StandardCharsets.UTF_8)));
+        } catch (GeneralSecurityException e) {
+            throw new IllegalStateException("요청 제한 식별자 해시 생성 실패", e);
+        }
+    }
 }
