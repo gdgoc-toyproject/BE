@@ -69,4 +69,10 @@ public class User {
         this.grade = grade;
         this.updatedAt = LocalDateTime.now();
     }
+
+    // 비밀번호 재설정
+    public void changePassword(String encodedPassword) {
+        this.password = encodedPassword;
+        this.updatedAt = LocalDateTime.now();
+    }
 }

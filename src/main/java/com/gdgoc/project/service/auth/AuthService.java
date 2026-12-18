@@ -1,7 +1,6 @@
 package com.gdgoc.project.service.auth;
 
-import com.gdgoc.project.dto.auth.SignupRequest;
-import com.gdgoc.project.dto.auth.SignupResponse;
+import com.gdgoc.project.dto.auth.*;
 import com.gdgoc.project.entity.EmailVerificationPurpose;
 import com.gdgoc.project.entity.LoginSession;
 import com.gdgoc.project.entity.User;
@@ -15,11 +14,9 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import com.gdgoc.project.dto.auth.SocialLoginExchangeRequest;
+
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
-import com.gdgoc.project.dto.auth.LoginRequest;
-import com.gdgoc.project.dto.auth.LoginResponse;
 
 @Service
 @RequiredArgsConstructor
@@ -87,15 +84,8 @@ public class AuthService {
             throw new CustomException(ErrorCode.INVALID_INPUT);
         }
 
-        if(request.password() == null
-            || request.password().isBlank()
-            || request.password().length() < 8
-            || request.password().getBytes(StandardCharsets.UTF_8).length > 72
-            || !request.password().matches(".*[a-zA-Z].*")
-            || !request.password().matches(".*[0-9].*")
-            || !request.password().matches(".*[!@#$%^&*()_+=?~.-].*")) {
-            throw new CustomException(ErrorCode.INVALID_PASSWORD);
-        }
+        // 공통 비밀번호 검증
+        validatePassword(request.password());
     }
 
     // 로그인
@@ -110,7 +100,7 @@ public class AuthService {
         String email = request.email().trim().toLowerCase(Locale.ROOT);
 
         // 사용자 조회
-        User user = userRepository.findByEmail(email)
+        User user = userRepository.findByEmailForUpdate(email)
                 .orElseThrow(() -> new CustomException(ErrorCode.LOGIN_FAILED));
 
         // 소셜 회원의 비밀번호 로그인 차단 및 비밀번호 검증
@@ -178,5 +168,68 @@ public class AuthService {
         // 기존 로그인 응답 생성
         LoginResponse response = new LoginResponse(user.getUserId(), user.getEmail(), user.getNickname(), accessToken);
         return new LoginResult(response, refreshToken);
+    }
+
+    private void validatePassword(String password) {
+        if(password == null
+                || password.isBlank()
+                || password.length() < 8
+                || password.getBytes(StandardCharsets.UTF_8).length > 72
+                || !password.matches(".*[a-zA-Z].*")
+                || !password.matches(".*[0-9].*")
+                || !password.matches(".*[!@#$%^&*()_+=?~.-].*")) {
+            throw new CustomException(ErrorCode.INVALID_PASSWORD);
+        }
+    }
+
+    // 비밀번호 재설정
+    @Transactional
+    public void resetPassword(PasswordResetRequest request) {
+        // 입력값 검증
+        if (request == null
+                || request.email() == null
+                || request.email().isBlank()
+                || request.email().trim().length() > 255
+                || !request.email().trim()
+                .matches("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$")) {
+            throw new CustomException(ErrorCode.INVALID_INPUT);
+        }
+
+        // 인증 토큰 형식 검증
+        if(request.verificationToken() == null
+            || !request.verificationToken()
+                .matches("[A-Za-z0-9_-]{43}")) {
+            throw new CustomException(ErrorCode.INVALID_EMAIL_VERIFICATION_TOKEN);
+        }
+
+        // 이메일 정규화
+        String email = request.email()
+                .trim()
+                .toLowerCase(Locale.ROOT);
+
+        // 새 비밀번호 검증
+        validatePassword(request.newPassword());
+
+        // 사용자 잠금 조회
+        User user = userRepository.findByEmailForUpdate(email)
+                .orElseThrow(() -> new CustomException(ErrorCode.INVALID_EMAIL_VERIFICATION_TOKEN));
+
+        // 소셜 로그인 전용 계정의 비밀번호 재설정 차단
+        if(user.getPassword() == null
+            || user.getPassword().isBlank()) {
+            throw new CustomException(ErrorCode.INVALID_EMAIL_VERIFICATION_TOKEN);
+        }
+
+        // 비밀번호 재설정 인증 토큰 검증 및 사용 처리
+        emailVerificationService.consumeToken(email, EmailVerificationPurpose.PASSWORD_RESET, request.verificationToken());
+
+        // 새로운 비밀번호 암호화
+        String encodedPassword = passwordEncoder.encode(request.newPassword());
+
+        // 비밀번호 변경
+        user.changePassword(encodedPassword);
+
+        // 기존 로그인 세션 전체 폐기
+        loginSessionService.revokeAllSessions(user.getUserId());
     }
 }

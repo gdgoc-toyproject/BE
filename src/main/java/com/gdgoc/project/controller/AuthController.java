@@ -19,6 +19,7 @@ import java.time.Duration;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.util.Arrays;
+import java.util.Map;
 import java.util.Optional;
 
 @Tag(name = "AUTH", description = "회원가입 및 로그인 API")
@@ -269,5 +270,20 @@ public class AuthController {
                 .cacheControl(CacheControl.noStore())
                 .header(HttpHeaders.SET_COOKIE, cookie.toString())
                 .body(ApiResponse.success(response));
+    }
+
+    // 비밀번호 재설정
+    @Operation(summary = "비밀번호 재설정")
+    @PostMapping("/password/reset")
+    public ResponseEntity<ApiResponse<Map<String, String>>> resetPassword(
+            @RequestBody PasswordResetRequest request
+    ) {
+        authService.resetPassword(request);
+
+        return ResponseEntity.ok()
+                .cacheControl(CacheControl.noStore())
+                .body(ApiResponse.success(
+                        Map.of("message", "비밀번호가 재설정되었습니다.")
+                ));
     }
 }

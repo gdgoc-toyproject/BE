@@ -59,4 +59,10 @@ public class LoginSessionService {
     public void revokeSession(String sessionId, Long userId) {
         loginSessionRepository.revokeSession(sessionId, userId, LocalDateTime.now(ZoneOffset.UTC));
     }
+
+    // 사용자의 전체 로그인 세션 폐기
+    @Transactional
+    public void revokeAllSessions(Long userId) {
+        loginSessionRepository.revokeAllSessionsByUserId(userId, LocalDateTime.now(ZoneOffset.UTC));
+    }
 }
