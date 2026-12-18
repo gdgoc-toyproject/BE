@@ -12,7 +12,10 @@ import com.gdgoc.project.repository.UserRepository;
 import jakarta.transaction.Transaction;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.core.task.TaskRejectedException;
 import org.springframework.mail.MailException;
+import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.annotation.Propagation;
@@ -27,7 +30,6 @@ import java.util.Locale;
 
 @Slf4j
 @Service
-@RequiredArgsConstructor
 public class EmailVerificationService {
 
     private final EmailVerificationRepository verificationRepository;
@@ -36,6 +38,25 @@ public class EmailVerificationService {
     private final MailService mailService;
     private final PlatformTransactionManager transactionManager;
     private final EmailVerificationRateLimitService rateLimitService;
+    private final ThreadPoolTaskExecutor emailVerificationExecutor;
+
+    public EmailVerificationService(EmailVerificationRepository verificationRepository,
+                                    UserRepository userRepository,
+                                    EmailVerificationCrypto crypto,
+                                    MailService mailService,
+                                    PlatformTransactionManager transactionManager,
+                                    EmailVerificationRateLimitService rateLimitService,
+                                    @Qualifier("emailVerificationExecutor")
+                                    ThreadPoolTaskExecutor emailVerificationExecutor
+    ) {
+        this.verificationRepository = verificationRepository;
+        this.userRepository = userRepository;
+        this.crypto = crypto;
+        this.mailService = mailService;
+        this.transactionManager = transactionManager;
+        this.rateLimitService = rateLimitService;
+        this.emailVerificationExecutor = emailVerificationExecutor;
+    }
 
     // 이메일 인증번호 발급 및 발송
     @Transactional(propagation = Propagation.NOT_SUPPORTED)
@@ -52,26 +73,108 @@ public class EmailVerificationService {
             throw new CustomException(ErrorCode.EMAIL_VERIFICATION_RATE_LIMIT_EXCEEDED);
         }
 
+        // 백그라운드 작업 등록
+        try {
+            emailVerificationExecutor.execute(() -> {
+                try {
+                    issueAndSendCode(email, purpose);
+                } catch (RuntimeException e) {
+                    log.error("이메일 인증 작업 실패: {}", e.getClass().getSimpleName());
+                }
+            });
+        } catch (TaskRejectedException e) {
+            throw new CustomException(
+                    ErrorCode.EMAIL_VERIFICATION_TEMPORARILY_UNAVAILABLE
+            );
+        }
+
+//        TransactionTemplate transaction = new TransactionTemplate(transactionManager);
+//
+//        String code = transaction.execute(status -> {
+//            // 인증 목적에 따른 사용자 확인
+//            if (!isEligible(email, purpose)) {
+//                return null;
+//            }
+//
+//            LocalDateTime now = LocalDateTime.now(ZoneOffset.UTC);
+//            String generatedCode = crypto.generateCode();
+//            String codeHash = crypto.hashCode(email, purpose, generatedCode);
+//
+//            // 최초 인증 요청인 경우 레코드 생성
+//            verificationRepository.insertIfAbsent(email, purpose.name(), codeHash, now);
+//
+//            // 인증 레코드 잠금 및 조회
+//            EmailVerification verification = verificationRepository.findByEmailAndPurpose(email, purpose)
+//                    .orElseThrow(() -> new CustomException(ErrorCode.INTERNAL_SERVER_ERROR));
+//
+//            LocalDateTime issuedAt = LocalDateTime.now(ZoneOffset.UTC);
+//
+//            // 60초 이내 재발송 제한
+//            if(!verification.canResend(issuedAt)) {
+//                return null;
+//            }
+//
+//            // 인증번호 발급 및 기존 인증 토큰 무효화
+//            verification.issueCode(codeHash, issuedAt);
+//
+//            return generatedCode;
+//        });
+//
+//        // 발송 대상이 아니거나 재발송 제한에 해당
+//        if(code == null) {
+//            return;
+//        }
+//
+//        String subject = purpose == EmailVerificationPurpose.SIGNUP
+//                ? "[UNI:FIT] 회원가입 인증번호 안내"
+//                : "[UNI:FIT] 비밀번호 재설정 인증번호 안내";
+//
+//        String content = """
+//                안녕하세요, UNI:FIT입니다.
+//
+//                이메일 인증번호는 [%s]입니다.
+//
+//                인증번호는 발급 후 5분간 유효합니다.
+//                """.formatted(code);
+//
+//        // DB 트랜잭션 완료 후 메일 발송
+//        try {
+//            mailService.sendMail(email, subject, content);
+//        } catch (MailException e) {
+//            log.warn("이메일 인증 메일 발송 실패: {}", e.getClass().getSimpleName());
+//        }
+    }
+
+    // 백그라운드 인증번호 발급 및 메일 발송
+    private void issueAndSendCode(String email, EmailVerificationPurpose purpose) {
         TransactionTemplate transaction = new TransactionTemplate(transactionManager);
 
         String code = transaction.execute(status -> {
+
             // 인증 목적에 따른 사용자 확인
-            if (!isEligible(email, purpose)) {
+            if(!isEligible(email, purpose)) {
                 return null;
             }
 
             LocalDateTime now = LocalDateTime.now(ZoneOffset.UTC);
+
             String generatedCode = crypto.generateCode();
             String codeHash = crypto.hashCode(email, purpose, generatedCode);
 
             // 최초 인증 요청인 경우 레코드 생성
-            verificationRepository.insertIfAbsent(email, purpose.name(), codeHash, now);
+            verificationRepository.insertIfAbsent(email, purpose.name(),codeHash, now);
 
             // 인증 레코드 잠금 및 조회
-            EmailVerification verification = verificationRepository.findByEmailAndPurpose(email, purpose)
-                    .orElseThrow(() -> new CustomException(ErrorCode.INTERNAL_SERVER_ERROR));
 
-            LocalDateTime issuedAt = LocalDateTime.now(ZoneOffset.UTC);
+            EmailVerification verification =
+                    verificationRepository
+                            .findByEmailAndPurpose(email, purpose)
+                            .orElseThrow(() -> new CustomException(
+                                    ErrorCode.INTERNAL_SERVER_ERROR
+                            ));
+
+            LocalDateTime issuedAt =
+                    LocalDateTime.now(ZoneOffset.UTC);
 
             // 60초 이내 재발송 제한
             if(!verification.canResend(issuedAt)) {
@@ -94,20 +197,25 @@ public class EmailVerificationService {
                 : "[UNI:FIT] 비밀번호 재설정 인증번호 안내";
 
         String content = """
-                안녕하세요, UNI:FIT입니다.
-                
-                이메일 인증번호는 [%s]입니다.
-                
-                인증번호는 발급 후 5분간 유효합니다.
-                """.formatted(code);
+            안녕하세요, UNI:FIT입니다.
+
+            이메일 인증번호는 [%s]입니다.
+
+            인증번호는 발급 후 5분간 유효합니다.
+            """.formatted(code);
 
         // DB 트랜잭션 완료 후 메일 발송
         try {
             mailService.sendMail(email, subject, content);
+
+            log.info("이메일 인증 메일 SMTP 발송 요청 완료");
+
         } catch (MailException e) {
-            log.warn("이메일 인증 메일 발송 실패: {}", e.getClass().getSimpleName());
+            log.warn("이메일 인증 메일 발송 실패: {}",
+                    e.getClass().getSimpleName());
         }
     }
+
 
     // 이메일 인증번호 검증
     @Transactional(propagation = Propagation.NOT_SUPPORTED)
