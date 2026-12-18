@@ -2,12 +2,14 @@ package com.gdgoc.project.service.auth;
 
 import com.gdgoc.project.dto.auth.SignupRequest;
 import com.gdgoc.project.dto.auth.SignupResponse;
+import com.gdgoc.project.entity.EmailVerificationPurpose;
 import com.gdgoc.project.entity.LoginSession;
 import com.gdgoc.project.entity.User;
 import com.gdgoc.project.global.exception.CustomException;
 import com.gdgoc.project.global.exception.ErrorCode;
 import com.gdgoc.project.global.jwt.JwtTokenProvider;
 import com.gdgoc.project.repository.UserRepository;
+import com.gdgoc.project.service.EmailVerificationService;
 import com.gdgoc.project.service.socialLogin.SocialLoginCodeService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -29,6 +31,7 @@ public class AuthService {
     private final SocialLoginCodeService socialLoginCodeService;
     private final LoginSessionService loginSessionService;
     private final RefreshTokenService refreshTokenService;
+    private final EmailVerificationService emailVerificationService;
 
     public record LoginResult(LoginResponse response, String refreshToken) {
         @Override
@@ -51,6 +54,9 @@ public class AuthService {
         if(userRepository.existsByEmail(email)) {
             throw new CustomException(ErrorCode.DUPLICATE_EMAIL);
         }
+
+        // 이메일 인증 토큰 검증 및 사용 처리
+        emailVerificationService.consumeToken(email, EmailVerificationPurpose.SIGNUP, request.verificationToken());
 
         // 비밀번호 암호화
         String encodedPassword = passwordEncoder.encode(request.password());

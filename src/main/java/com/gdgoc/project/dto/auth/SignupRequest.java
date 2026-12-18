@@ -7,5 +7,11 @@ public record SignupRequest (
         String password,
         String nickname,
         String major,
-        Grade grade
-) {}
+        Grade grade,
+        String verificationToken
+) {
+    @Override
+    public String toString() {
+        return "SignupRequest[REDACTED]";
+    }
+}
