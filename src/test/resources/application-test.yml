@@ -9,6 +9,12 @@ spring:
       ddl-auto: create-drop
     show-sql: false
 
+  mail:
+    host: localhost
+    port: 2525
+    username: test@example.invalid
+    password: test-password
+
   security:
     oauth2:
       client:
@@ -28,3 +34,6 @@ oauth:
 
 jwt:
   secret: dGVzdC1vbmx5LWp3dC1zaWduaW5nLWtleS0zMi1ieXRlcy1taW5pbXVt
+
+auth:
+  email-verification-secret: MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=

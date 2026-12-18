@@ -2,7 +2,7 @@ package com.gdgoc.project.global.config;
 
 import com.gdgoc.project.global.jwt.JwtAuthenticationFilter;
 import com.gdgoc.project.global.jwt.JwtTokenProvider;
-import com.gdgoc.project.service.LoginSessionService;
+import com.gdgoc.project.service.auth.LoginSessionService;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
@@ -83,7 +83,10 @@ public class SecurityConfig {
                                         "/api/v1/auth/login",
                                         "/api/v1/auth/social/exchange",
                                         "/api/v1/auth/refresh",
-                                        "/api/v1/auth/logout"
+                                        "/api/v1/auth/logout",
+                                        "/api/v1/auth/email/send",
+                                        "/api/v1/auth/email/verify",
+                                        "/api/v1/auth/password/reset"
                                 ).permitAll()
 
                                 .requestMatchers(

@@ -1,7 +1,7 @@
 package com.gdgoc.project.controller;
 
 import com.gdgoc.project.global.ApiResponse;
-import com.gdgoc.project.service.UserWithdrawalService;
+import com.gdgoc.project.service.auth.UserWithdrawalService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import lombok.RequiredArgsConstructor;

@@ -2,11 +2,10 @@ package com.gdgoc.project.controller;
 
 import com.gdgoc.project.dto.auth.*;
 import com.gdgoc.project.global.ApiResponse;
-import com.gdgoc.project.global.jwt.JwtAuthenticationFilter;
 import com.gdgoc.project.global.jwt.JwtTokenProvider;
-import com.gdgoc.project.service.AuthService;
-import com.gdgoc.project.service.LoginSessionService;
-import com.gdgoc.project.service.RefreshTokenService;
+import com.gdgoc.project.service.auth.AuthService;
+import com.gdgoc.project.service.auth.LoginSessionService;
+import com.gdgoc.project.service.auth.RefreshTokenService;
 import io.jsonwebtoken.JwtException;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
@@ -14,13 +13,13 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.*;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.util.Arrays;
+import java.util.Map;
 import java.util.Optional;
 
 @Tag(name = "AUTH", description = "회원가입 및 로그인 API")
@@ -271,5 +270,20 @@ public class AuthController {
                 .cacheControl(CacheControl.noStore())
                 .header(HttpHeaders.SET_COOKIE, cookie.toString())
                 .body(ApiResponse.success(response));
+    }
+
+    // 비밀번호 재설정
+    @Operation(summary = "비밀번호 재설정")
+    @PostMapping("/password/reset")
+    public ResponseEntity<ApiResponse<Map<String, String>>> resetPassword(
+            @RequestBody PasswordResetRequest request
+    ) {
+        authService.resetPassword(request);
+
+        return ResponseEntity.ok()
+                .cacheControl(CacheControl.noStore())
+                .body(ApiResponse.success(
+                        Map.of("message", "비밀번호가 재설정되었습니다.")
+                ));
     }
 }

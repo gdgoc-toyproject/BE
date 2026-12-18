@@ -2,7 +2,7 @@ package com.gdgoc.project.global.oauth;
 
 import com.gdgoc.project.dto.auth.SocialUserInfo;
 import com.gdgoc.project.global.exception.CustomException;
-import com.gdgoc.project.service.SocialAuthService;
+import com.gdgoc.project.service.socialLogin.SocialAuthService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
@@ -12,7 +12,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken;
 import org.springframework.security.web.authentication.AuthenticationSuccessHandler;
 import org.springframework.stereotype.Component;
-import com.gdgoc.project.service.SocialLoginCodeService;
+import com.gdgoc.project.service.socialLogin.SocialLoginCodeService;
 import java.io.IOException;
 
 @Component

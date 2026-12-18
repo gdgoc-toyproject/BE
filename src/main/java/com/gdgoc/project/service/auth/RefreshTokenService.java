@@ -1,12 +1,10 @@
-package com.gdgoc.project.service;
+package com.gdgoc.project.service.auth;
 
 import com.gdgoc.project.entity.LoginSession;
 import com.gdgoc.project.entity.RefreshToken;
 import com.gdgoc.project.global.jwt.JwtTokenProvider;
 import com.gdgoc.project.repository.LoginSessionRepository;
 import com.gdgoc.project.repository.RefreshTokenRepository;
-import com.nimbusds.oauth2.sdk.token.AccessToken;
-import jdk.jfr.TransitionTo;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;

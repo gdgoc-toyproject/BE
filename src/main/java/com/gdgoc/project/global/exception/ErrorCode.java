@@ -32,7 +32,11 @@ public enum ErrorCode {
     DUPLICATE_FAVORITE(HttpStatus.CONFLICT, "이미 관심 과목에 등록된 강의입니다."),
     FAVORITE_NOT_FOUND(HttpStatus.NOT_FOUND, "등록된 관심 과목을 찾을 수 없습니다."),
     SOCIAL_LOGIN_FAILED(HttpStatus.UNAUTHORIZED, "소셜 로그인에 실패했습니다. 다시 시도해 주세요."),
-    INVALID_SOCIAL_LOGIN_CODE(HttpStatus.UNAUTHORIZED, "유효하지 않거나 만료된 인증 코드입니다. 다시 로그인해 주세요.");
+    INVALID_SOCIAL_LOGIN_CODE(HttpStatus.UNAUTHORIZED, "유효하지 않거나 만료된 인증 코드입니다. 다시 로그인해 주세요."),
+    INVALID_EMAIL_VERIFICATION_CODE(HttpStatus.BAD_REQUEST, "유효하지 않거나 만료된 이메일 인증번호입니다."),
+    INVALID_EMAIL_VERIFICATION_TOKEN(HttpStatus.BAD_REQUEST, "유효하지 않거나 만료된 이메일 인증 토큰입니다."),
+    EMAIL_VERIFICATION_RATE_LIMIT_EXCEEDED(HttpStatus.TOO_MANY_REQUESTS, "인증 요청 횟수를 초과했습니다. 잠시 후 다시 시도해 주세요."),
+    EMAIL_VERIFICATION_TEMPORARILY_UNAVAILABLE(HttpStatus.SERVICE_UNAVAILABLE, "이메일 인증 요청이 많습니다. 잠시 후 다시 시도해 주세요.");
 
     private final HttpStatus status;
     private final String message;

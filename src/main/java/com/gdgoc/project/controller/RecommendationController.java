@@ -2,13 +2,10 @@ package com.gdgoc.project.controller;
 
 import com.gdgoc.project.dto.RecommendationHistoryResponse;
 import com.gdgoc.project.dto.RecommendationResponse;
-import com.gdgoc.project.entity.User;
 import com.gdgoc.project.global.ApiResponse;
-import com.gdgoc.project.global.exception.CustomException;
-import com.gdgoc.project.global.exception.ErrorCode;
 import com.gdgoc.project.repository.RecommendationItemRepository;
 import com.gdgoc.project.repository.UserRepository;
-import com.gdgoc.project.service.RecommendationService;
+import com.gdgoc.project.service.recommendation.RecommendationService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
@@ -23,7 +20,6 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import com.gdgoc.project.dto.RecommendationRequest;
 import java.util.Map;
-import java.security.Principal;
 import java.util.List;
 
 @Tag(name = "RECOMMENDATION", description = "맞춤형 강의 추천 관련 API")
